@@ -1,3 +1,4 @@
+import { AdminShell } from "@/components/admin/admin-shell";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isAdmin } from "@/lib/cms/auth";
@@ -25,11 +26,10 @@ export default async function Enquiries({
     await (cursor?.exists ? base.startAfter(cursor) : base).limit(26).get()
   ).docs;
   return (
-    <section className="ga-admin">
-      <div className="ga-wrap">
-        <Link href="/admin">← Site administration</Link>
+    <AdminShell active="enquiries">
+      <div className="studio-inbox">
         <h1>Enquiries</h1>
-        <article>
+        <article className="studio-panel">
           {!docs.length && <p>No enquiries yet.</p>}
           {docs.slice(0, 25).map((doc) => {
             const lead = doc.data();
@@ -70,6 +70,6 @@ export default async function Enquiries({
           )}
         </article>
       </div>
-    </section>
+    </AdminShell>
   );
 }

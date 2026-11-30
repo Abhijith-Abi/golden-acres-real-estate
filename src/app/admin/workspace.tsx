@@ -1,447 +1,207 @@
 "use client";
-import Link from "next/link";
-import { Upload, UploadActivity } from "./upload";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
+import { Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { EditorDialog } from "@/components/admin/editor-dialog";
+import { AdminShell } from "@/components/admin/admin-shell";
+import {
+  CatalogueList,
+  entryTitle,
+  PortfolioStats,
+} from "@/components/admin/catalogue-list";
+import { ConfirmDialog } from "@/components/admin/confirm-dialog";
+import {
+  blank,
+  type Entry,
+  type Field,
+} from "@/components/admin/record-fields";
 import { labels, type Section } from "@/lib/cms/models";
-import { saveSection, signIn, signOut } from "./actions";
+import { saveSection } from "./actions";
 
-export type Value = string | number | boolean | null | Value[] | Entry;
-export interface Entry {
-  [key: string]: Value;
-}
-export interface Field {
-  pattern?: string;
-  type?: string;
-  properties?: Record<string, Field>;
-  items?: Field;
-  enum?: string[];
-  anyOf?: Field[];
-  required?: string[];
-}
-type Records = Record<Section, Entry[]>;
-const names: Record<string, string> = {
-  price: "Asking price (INR)",
-  slug: "URL slug",
-  builtUp: "Built-up area",
-  seoTitle: "SEO title",
-  seoDescription: "SEO description",
-  sample: "Sample listing (exclude from search)",
-  images: "Photos",
-  mapEmbedUrl: "Google Maps embed URL",
-  href: "Link",
-  isCurrent: "Current option",
+const nouns: Record<Section, string> = {
+  properties: "property",
+  projects: "project",
+  services: "service",
+  locations: "location",
+  propertyTypePages: "guide",
+  generalFaqs: "FAQ",
+  testimonials: "testimonial",
+  instagramPosts: "post",
+  navigation: "link",
+  settings: "site settings",
+  pages: "page",
 };
-const label = (key: string) =>
-  names[key] ||
-  key.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase());
-function blank(field: Field): Value {
-  if (field.anyOf) return null;
-  if (field.properties)
-    return Object.fromEntries(
-      (field.required ?? []).map((k) => [k, blank(field.properties![k])]),
-    );
-  if (field.items) return [];
-  if (field.enum) return field.enum[0];
-  if (field.type === "boolean") return false;
-  if (field.type === "number" || field.type === "integer") return null;
-  return "";
-}
-
-function Input({
-  field,
-  name,
-  value,
-  change,
-  optional,
-}: {
-  field: Field;
-  name: string;
-  value?: Value;
-  change: (v?: Value) => void;
-  optional?: boolean;
-}) {
-  const schema = field.anyOf?.find((s) => s.type !== "null") ?? field;
-  const title = label(name);
-  if (schema.properties) {
-    const record = (value ?? {}) as Entry;
-    return (
-      <fieldset>
-        <legend>{title}</legend>
-        <div className="ga-fields">
-          {Object.entries(schema.properties).map(([key, child]) => (
-            <Input
-              key={key}
-              field={child}
-              name={key}
-              value={record[key]}
-              optional={!schema.required?.includes(key)}
-              change={(next) => {
-                const updated = { ...record };
-                if (next === undefined) delete updated[key];
-                else updated[key] = next;
-                change(updated);
-              }}
-            />
-          ))}
-        </div>
-      </fieldset>
-    );
-  }
-  if (schema.items) {
-    const rows = Array.isArray(value) ? value : [];
-    const item = schema.items;
-    if (item.type === "string")
-      return (
-        <div className="wide">
-          <label className="wide">
-            {title} <small>One per line</small>
-            <textarea
-              value={rows.join("\n")}
-              onChange={(e) =>
-                change(e.target.value ? e.target.value.split("\n") : [])
-              }
-            />
-          </label>
-          {name === "images" && (
-            <Upload add={(url) => change([...rows.filter(Boolean), url])} />
-          )}
-        </div>
-      );
-    return (
-      <fieldset>
-        <legend>{title}</legend>
-        {rows.map((row, i) => (
-          <div className="ga-row" key={i}>
-            <Input
-              field={item}
-              name={`Item ${i + 1}`}
-              value={row}
-              change={(v) => change(rows.map((r, j) => (j === i ? v! : r)))}
-            />
-            <button
-              type="button"
-              onClick={() => change(rows.filter((_, j) => j !== i))}
-            >
-              Remove item
-            </button>
-          </div>
-        ))}
-        <button type="button" onClick={() => change([...rows, blank(item)])}>
-          Add item
-        </button>
-      </fieldset>
-    );
-  }
-  if (schema.type === "boolean")
-    return (
-      <label className="ga-check">
-        <input
-          type="checkbox"
-          checked={value === true}
-          onChange={(e) => change(e.target.checked)}
-        />
-        {title}
-      </label>
-    );
-  if (schema.enum)
-    return (
-      <label>
-        {title}
-        <select
-          value={String(value ?? "")}
-          onChange={(e) => change(e.target.value)}
-        >
-          {schema.enum.map((opt) => (
-            <option key={opt}>{opt}</option>
-          ))}
-        </select>
-      </label>
-    );
-  const numeric = ["integer", "number"].includes(schema.type ?? "");
-  const long = [
-    "introduction",
-    "summary",
-    "description",
-    "answer",
-    "quote",
-    "lede",
-    "seoDescription",
-  ].includes(name);
-  const props = {
-    value: String(value ?? ""),
-    onChange: (e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>) =>
-      change(
-        e.target.value === ""
-          ? optional
-            ? undefined
-            : numeric
-              ? null
-              : ""
-          : numeric
-            ? Number(e.target.value)
-            : e.target.value,
-      ),
-  };
-  const photo =
-    schema.type === "string" &&
-    (name === "image" ||
-      name === "floorPlan" ||
-      schema.pattern?.includes("unsplash"));
-  return (
-    <div className={long ? "wide" : ""}>
-      <label className={long ? "wide" : ""}>
-        {title}
-        {name === "price" && field.anyOf && (
-          <small> Leave blank for price on request</small>
-        )}
-        {long ? (
-          <textarea {...props} />
-        ) : (
-          <input
-            type={numeric ? "number" : "text"}
-            step={schema.type === "integer" ? "1" : "any"}
-            min={numeric ? 0 : undefined}
-            {...props}
-          />
-        )}
-      </label>
-      {photo && <Upload add={(url) => change(url)} />}
-    </div>
-  );
-}
-
-export function Login() {
-  const [message, setMessage] = useState("");
-  const [busy, start] = useTransition();
-  return (
-    <section className="ga-admin">
-      <form
-        className="ga-login"
-        action={(form) =>
-          start(async () => {
-            setMessage(await signIn(form));
-          })
-        }
-      >
-        <p className="eyebrow">Golden Acres</p>
-        <h1>Admin sign-in</h1>
-        <label>
-          Email address
-          <input type="email" autoComplete="username" required name="email" />
-        </label>
-        <label>
-          Password
-          <input
-            type="password"
-            autoComplete="current-password"
-            required
-            name="password"
-          />
-        </label>
-        <button className="primary" disabled={busy}>
-          {busy ? "Signing in…" : "Sign in"}
-        </button>
-        <p role="status">{message}</p>
-      </form>
-    </section>
-  );
-}
-
 export function Workspace({
   initial,
-  revisions,
-  schemas,
+  revision,
+  schema,
+  section,
 }: {
-  initial: Records;
-  revisions: Partial<Record<Section, string>>;
-  schemas: Record<Section, Field>;
+  initial: Entry[];
+  revision: string;
+  schema: Field;
+  section: Section;
 }) {
-  const [records, setRecords] = useState(initial);
-  const [versions, setVersions] = useState(revisions);
-  const [section, setSection] = useState<Section>("properties");
-  const [index, setIndex] = useState(-1);
-  const [draft, setDraft] = useState<Entry | null>(null);
-  const [message, setMessage] = useState("");
-  const [saving, start] = useTransition();
-  const [uploading, setUploading] = useState(false);
-  const busy = saving || uploading;
-  const rows = records[section];
-  function select(key: Section) {
-    if (draft && !window.confirm("Discard this open draft?")) return;
-    setSection(key);
-    setDraft(null);
-    setMessage("");
+  const [rows, setRows] = useState(initial),
+    [version, setVersion] = useState(revision),
+    [draft, setDraft] = useState<Entry | null>(null),
+    [index, setIndex] = useState(-1);
+  const [remove, setRemove] = useState<number | null>(null),
+    [discard, setDiscard] = useState(false),
+    [dirty, setDirty] = useState(false);
+  const [error, setError] = useState(""),
+    [notice, setNotice] = useState(""),
+    [saving, start] = useTransition(),
+    [uploading, setUploading] = useState(false);
+  const opener = useRef<HTMLElement | null>(null);
+  const busy = saving || uploading,
+    noun = nouns[section];
+  function edit(i: number) {
+    opener.current = document.activeElement as HTMLElement;
+    setIndex(i);
+    setDraft(i < 0 ? (blank(schema) as Entry) : rows[i]);
+    setError("");
+    setNotice("");
+    setDirty(false);
   }
-  function publish(next: Entry[]) {
+  function requestClose() {
+    if (busy) return;
+    if (dirty) setDiscard(true);
+    else setDraft(null);
+  }
+  function publish(next: Entry[], deleted = false) {
+    setError("");
     start(async () => {
       try {
-        const result = await saveSection(
-          section,
-          next,
-          versions[section] ?? "",
-        );
+        const result = await saveSection(section, next, version);
         if ("error" in result) {
-          setMessage(result.error ?? "Save failed.");
+          setError(result.error || "Save failed.");
+          if ("fieldPath" in result && result.fieldPath) {
+            const target = document.querySelector<HTMLElement>(
+              `[data-editor-path="${CSS.escape(result.fieldPath)}"]`,
+            );
+            target?.scrollIntoView({ block: "center" });
+            (target?.matches("fieldset")
+              ? target.querySelector<HTMLElement>(
+                  "input,textarea,select,button",
+                )
+              : target
+            )?.focus();
+          }
           return;
         }
-        setRecords({ ...records, [section]: next });
-        setVersions({ ...versions, [section]: result.revision });
+        setVersion(result.revision);
+        setRows(next);
         setDraft(null);
-        setMessage("Published to the website.");
+        setRemove(null);
+        setDirty(false);
+        setNotice(deleted ? "Entry deleted." : "Changes published.");
       } catch {
-        setMessage("Save failed. Your draft is still open.");
+        setError("Could not save changes. Please try again.");
       }
     });
   }
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!draft || busy) return;
+    const entry = { ...draft };
+    if ("slug" in entry && !entry.slug)
+      entry.slug = String(entry.title || entry.name || entry.navLabel || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+    if ("seoTitle" in entry && !entry.seoTitle) entry.seoTitle = entry.heading;
+    if ("seoDescription" in entry && !entry.seoDescription)
+      entry.seoDescription = entry.lede;
+    publish(
+      index < 0
+        ? [...rows, entry]
+        : rows.map((item, i) => (i === index ? entry : item)),
+    );
+  }
   return (
-    <section className="ga-admin">
-      <div className="ga-wrap">
-        <header>
-          <div>
-            <p className="eyebrow">Golden Acres</p>
-            <h1>Site administration</h1>
-          </div>
-          <Link href="/admin/enquiries">Enquiries</Link>
-          <form action={signOut}>
-            <button>Sign out</button>
-          </form>
-        </header>
-        <div className="ga-grid">
-          <nav aria-label="Content sections">
-            {(Object.keys(labels) as Section[]).map((key) => (
-              <button
-                key={key}
-                disabled={busy}
-                aria-current={section === key ? "page" : undefined}
-                onClick={() => select(key)}
-              >
-                {labels[key]} <span>{records[key].length}</span>
-              </button>
-            ))}
-          </nav>
-          <UploadActivity.Provider value={setUploading}>
-            <article>
-              <header>
-                <h2>{labels[section]}</h2>
-                {!draft && section !== "settings" && (
-                  <button
-                    className="primary"
-                    onClick={() => {
-                      setIndex(-1);
-                      setDraft(blank(schemas[section]) as Entry);
-                      setMessage("");
-                    }}
-                  >
-                    Add entry
-                  </button>
-                )}
-              </header>
-              <p aria-live="polite">{message}</p>
-              {draft ? (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    const entry = { ...draft };
-                    if ("slug" in entry && !entry.slug)
-                      entry.slug = String(
-                        entry.title || entry.name || entry.navLabel || "",
-                      )
-                        .toLowerCase()
-                        .replace(/[^a-z0-9]+/g, "-")
-                        .replace(/^-|-$/g, "");
-                    if ("seoTitle" in entry && !entry.seoTitle)
-                      entry.seoTitle = entry.heading;
-                    if ("seoDescription" in entry && !entry.seoDescription)
-                      entry.seoDescription = entry.lede;
-                    publish(
-                      index < 0
-                        ? [...rows, entry]
-                        : rows.map((row, i) => (i === index ? entry : row)),
-                    );
-                  }}
-                >
-                  <fieldset disabled={busy}>
-                    <Input
-                      name={index < 0 ? "New entry" : "Edit entry"}
-                      field={schemas[section]}
-                      value={draft}
-                      change={(v) => setDraft(v as Entry)}
-                    />
-                    <div className="ga-actions">
-                      <button className="primary" disabled={busy}>
-                        {busy ? "Saving…" : "Publish changes"}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setDraft(null);
-                          setMessage("");
-                        }}
-                      >
-                        Cancel
-                      </button>
-                      {index >= 0 && section !== "settings" && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (confirm("Delete this entry from the website?"))
-                              publish(rows.filter((_, i) => i !== index));
-                          }}
-                        >
-                          Delete entry
-                        </button>
-                      )}
-                    </div>
-                  </fieldset>
-                </form>
-              ) : (
-                <ul>
-                  {rows.map((item, i) => (
-                    <li key={i}>
-                      <div>
-                        <strong>
-                          {String(
-                            item.title ||
-                              item.name ||
-                              item.navLabel ||
-                              item.label ||
-                              item.alt ||
-                              item.question ||
-                              item.path ||
-                              "Business details and site imagery",
-                          )}
-                        </strong>
-                        {section === "properties" && (
-                          <small>
-                            {item.price == null
-                              ? "Price on request"
-                              : new Intl.NumberFormat("en-IN", {
-                                  style: "currency",
-                                  currency: "INR",
-                                  maximumFractionDigits: 0,
-                                }).format(Number(item.price))}{" "}
-                            · {String(item.status)}
-                          </small>
-                        )}
-                      </div>
-                      <button
-                        onClick={() => {
-                          setIndex(i);
-                          setDraft(item);
-                          setMessage("");
-                        }}
-                      >
-                        Edit
-                      </button>
-                    </li>
-                  ))}
-                  {!rows.length && <li>No entries yet.</li>}
-                </ul>
-              )}
-            </article>
-          </UploadActivity.Provider>
-        </div>
+    <AdminShell active={section}>
+      <div className="studio-heading">
+        <h1>{labels[section]}</h1>
+        {section !== "settings" && (
+          <Button className="studio-primary" onClick={() => edit(-1)}>
+            <Plus data-icon="inline-start" />
+            Add {noun}
+          </Button>
+        )}
       </div>
-    </section>
+      {section === "properties" && <PortfolioStats rows={rows} />}
+      <div className="studio-notice" role="status">
+        {notice}
+      </div>
+      <CatalogueList
+        section={section}
+        rows={rows}
+        onEdit={edit}
+        onDelete={(i) => {
+          setError("");
+          setNotice("");
+          setRemove(i);
+        }}
+      />
+      <EditorDialog
+        draft={draft}
+        schema={schema}
+        isProperty={section === "properties"}
+        creating={index < 0}
+        noun={noun}
+        description={
+          index < 0
+            ? "Publish this entry to the website."
+            : entryTitle(rows[index] || {})
+        }
+        error={error}
+        saving={saving}
+        uploading={uploading}
+        setUploading={setUploading}
+        onChange={(v) => {
+          setDraft(v);
+          setDirty(true);
+        }}
+        submit={submit}
+        requestClose={requestClose}
+        restoreFocus={() => opener.current?.focus()}
+      />
+      <ConfirmDialog
+        open={remove !== null}
+        title={"Delete " + noun + "?"}
+        description={
+          remove === null
+            ? ""
+            : "“" +
+              entryTitle(rows[remove]) +
+              "” will be removed from the website."
+        }
+        action="Delete entry"
+        busy={saving}
+        error={error}
+        onCancel={() => setRemove(null)}
+        onConfirm={() => {
+          if (remove !== null)
+            publish(
+              rows.filter((_, i) => i !== remove),
+              true,
+            );
+        }}
+      />
+      <ConfirmDialog
+        open={discard}
+        title="Discard changes?"
+        description="Your unpublished edits will be lost."
+        action="Discard changes"
+        busy={false}
+        onCancel={() => setDiscard(false)}
+        onConfirm={() => {
+          setDiscard(false);
+          setDraft(null);
+          setDirty(false);
+        }}
+      />
+    </AdminShell>
   );
 }

@@ -61,6 +61,7 @@ export async function saveSection(
   if (!result.success) {
     const issue = result.error.issues[0];
     return {
+      fieldPath: issue.path.slice(1).join("."),
       error: `Record ${Number(issue.path[0]) + 1}, ${issue.path.slice(1).join(" / ")} — ${issue.message}`,
     };
   }

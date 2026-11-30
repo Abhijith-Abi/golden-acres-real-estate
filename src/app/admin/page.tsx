@@ -2,27 +2,33 @@ import { z } from "zod";
 import { isAdmin } from "@/lib/cms/auth";
 import { catalogue } from "@/lib/cms/store";
 import { models, type Section } from "@/lib/cms/models";
-import { Login, Workspace, type Field, type Entry } from "./workspace";
+import { Workspace } from "./workspace";
+import { Login } from "@/components/admin/login";
+import type { Field, Entry } from "@/components/admin/record-fields";
 import "./admin.css";
 
 export const metadata = {
   title: "Site administration",
   robots: { index: false, follow: false },
 };
-export default async function AdminPage() {
+export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   if (!(await isAdmin())) return <Login />;
   const { content, revisions } = await catalogue();
-  const schemas = Object.fromEntries(
-    Object.entries(models).map(([key, model]) => [
-      key,
-      JSON.parse(JSON.stringify(z.toJSONSchema(model))),
-    ]),
-  ) as unknown as Record<Section, Field>;
+  const { section: selected } = await searchParams;
+  const section: Section =
+    typeof selected === "string" && Object.hasOwn(models, selected)
+      ? (selected as Section)
+      : "properties";
+  const schema: Field = JSON.parse(
+    JSON.stringify(z.toJSONSchema(models[section])),
+  );
   return (
     <Workspace
-      initial={content as Record<Section, Entry[]>}
-      revisions={revisions}
-      schemas={schemas}
+      key={section}
+      section={section}
+      initial={content[section] as Entry[]}
+      schema={schema}
+      revision={revisions[section] ?? ""}
     />
   );
 }

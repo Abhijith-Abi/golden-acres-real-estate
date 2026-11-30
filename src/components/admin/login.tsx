@@ -1,0 +1,80 @@
+"use client";
+import Image from "next/image";
+import { useState, useTransition } from "react";
+import { ArrowRight, Eye, EyeOff } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { signIn } from "@/app/admin/actions";
+import { Brand } from "./admin-shell";
+
+export function Login() {
+  const [message, setMessage] = useState(""),
+    [busy, start] = useTransition(),
+    [visible, setVisible] = useState(false);
+  return (
+    <div className="studio-login">
+      <div className="studio-photo">
+        <Image
+          src="/properties/chanthavila-3bhk-villa/01-exterior-facade.jpg"
+          alt="Exterior of the Chanthavila villa"
+          fill
+          priority
+          sizes="(min-width: 800px) 51vw, 100vw"
+        />
+        <Brand />
+        <p>
+          Chanthavila villa<small>Kazhakootam, Trivandrum</small>
+        </p>
+      </div>
+      <div className="studio-auth">
+        <form
+          action={(data) =>
+            start(async () => {
+              try {
+                setMessage(await signIn(data));
+              } catch {
+                setMessage("Sign-in failed. Please try again.");
+              }
+            })
+          }
+        >
+          <h1>Admin sign-in</h1>
+          <p>Sign in to manage the Golden Acres website.</p>
+          <Label htmlFor="email">Email address</Label>
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="username"
+            required
+          />
+          <Label htmlFor="password">Password</Label>
+          <div className="studio-password">
+            <Input
+              id="password"
+              name="password"
+              type={visible ? "text" : "password"}
+              autoComplete="current-password"
+              required
+            />
+            <Button
+              variant="ghost"
+              size="icon"
+              type="button"
+              onClick={() => setVisible(!visible)}
+              aria-label={visible ? "Hide password" : "Show password"}
+            >
+              {visible ? <EyeOff /> : <Eye />}
+            </Button>
+          </div>
+          {message && <p role="alert">{message}</p>}
+          <Button className="studio-primary" disabled={busy}>
+            {busy ? "Signing in…" : "Sign in"}
+            <ArrowRight />
+          </Button>
+        </form>
+      </div>
+    </div>
+  );
+}

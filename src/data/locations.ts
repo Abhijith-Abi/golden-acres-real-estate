@@ -41,6 +41,7 @@ export const locations: Location[] = [
     highlights: [
       "Close to Technopark and the Kazhakootam–Karyavattom institutional belt",
       "Direct access to the NH 66 bypass for the airport, Kovalam and the city",
+      "Prime residential enclaves like Chanthavila with new 3 BHK villas from ₹1.00 Cr",
       "Steady rental demand from working professionals and students",
       "Mix of apartments, independent houses and residential plots",
     ],

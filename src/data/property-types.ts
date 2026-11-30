@@ -128,6 +128,9 @@ export const propertyTypePages: PropertyTypePage[] = [
       "villas for sale in Trivandrum",
       "independent house Trivandrum",
       "villas in Kazhakootam",
+      "3 BHK villa in Kazhakootam",
+      "villas in Chanthavila",
+      "ready to move house Trivandrum",
       "resale houses Thiruvananthapuram",
     ],
     intro: [

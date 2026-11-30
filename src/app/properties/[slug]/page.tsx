@@ -70,9 +70,12 @@ export async function generateMetadata({
     "property dealers in Trivandrum",
   ];
 
+  const ogDescription = `${property.title.split("(")[0].trim()} in ${property.location}. ${property.area.value.toLocaleString("en-IN")} sq.ft. Asking ${priceLabel}.`;
+
   return buildMetadata({
     title,
     description,
+    ogDescription,
     path: `/properties/${property.slug}`,
     keywords: locationKeywords,
     image: property.images[0],

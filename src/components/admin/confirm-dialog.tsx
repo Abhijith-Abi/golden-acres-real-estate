@@ -8,6 +8,7 @@ import {
   AlertDialogFooter,
   AlertDialogCancel,
 } from "@/components/ui/alert-dialog";
+import { FieldError } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 
 export function ConfirmDialog({
@@ -41,7 +42,7 @@ export function ConfirmDialog({
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
-        {error && <p role="alert">{error}</p>}
+        <FieldError>{error}</FieldError>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
           <Button variant="destructive" disabled={busy} onClick={onConfirm}>

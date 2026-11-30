@@ -1,4 +1,11 @@
 import { AdminShell } from "@/components/admin/admin-shell";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isAdmin } from "@/lib/cms/auth";
@@ -31,42 +38,48 @@ export default async function Enquiries({
         <h1>Enquiries</h1>
         <article className="studio-panel">
           {!docs.length && <p>No enquiries yet.</p>}
-          {docs.slice(0, 25).map((doc) => {
-            const lead = doc.data();
-            return (
-              <details key={doc.id} className="border-b py-4">
-                <summary className="cursor-pointer">
-                  {lead.name} · {lead.kind} ·{" "}
-                  {new Date(lead.receivedAt).toLocaleString("en-IN", {
-                    timeZone: "Asia/Kolkata",
-                  })}{" "}
-                  IST
-                </summary>
-                <dl className="mt-3 grid gap-2">
-                  {[
-                    "email",
-                    "phone",
-                    "subject",
-                    "propertyType",
-                    "location",
-                    "budget",
-                    "message",
-                  ]
-                    .filter((key) => lead[key])
-                    .map((key) => (
-                      <div key={key}>
-                        <dt className="font-semibold capitalize">{key}</dt>
-                        <dd>{lead[key]}</dd>
-                      </div>
-                    ))}
-                </dl>
-              </details>
-            );
-          })}
+          <Accordion type="single" collapsible>
+            {docs.slice(0, 25).map((doc) => {
+              const lead = doc.data();
+              return (
+                <AccordionItem key={doc.id} value={doc.id}>
+                  <AccordionTrigger>
+                    {lead.name} · {lead.kind} ·{" "}
+                    {new Date(lead.receivedAt).toLocaleString("en-IN", {
+                      timeZone: "Asia/Kolkata",
+                    })}{" "}
+                    IST
+                  </AccordionTrigger>
+                  <AccordionContent>
+                    <dl className="mt-3 grid gap-2">
+                      {[
+                        "email",
+                        "phone",
+                        "subject",
+                        "propertyType",
+                        "location",
+                        "budget",
+                        "message",
+                      ]
+                        .filter((key) => lead[key])
+                        .map((key) => (
+                          <div key={key}>
+                            <dt className="font-semibold capitalize">{key}</dt>
+                            <dd>{lead[key]}</dd>
+                          </div>
+                        ))}
+                    </dl>
+                  </AccordionContent>
+                </AccordionItem>
+              );
+            })}
+          </Accordion>
           {docs.length > 25 && (
-            <Link href={`/admin/enquiries?after=${docs[24].id}`}>
-              Older enquiries →
-            </Link>
+            <Button asChild variant="outline">
+              <Link href={`/admin/enquiries?after=${docs[24].id}`}>
+                Older enquiries →
+              </Link>
+            </Button>
           )}
         </article>
       </div>

@@ -11,7 +11,21 @@ import {
   Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import {
+  InputGroup,
+  InputGroupInput,
+  InputGroupAddon,
+} from "@/components/ui/input-group";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import {
+  Table,
+  TableHeader,
+  TableHead,
+  TableRow,
+  TableBody,
+  TableCell,
+} from "@/components/ui/table";
+import { AdminSelect } from "./admin-select";
 import { Badge } from "@/components/ui/badge";
 import { labels, type Section } from "@/lib/cms/models";
 import { formatPrice } from "@/lib/utils";
@@ -139,56 +153,56 @@ export function CatalogueList({
         (!status || row.status === status),
     );
   return (
-    <section className="studio-panel" data-gallery={property && view === "gallery" || undefined}>
+    <section
+      className="studio-panel"
+      data-gallery={(property && view === "gallery") || undefined}
+    >
       <div className="studio-toolbar">
-        <div className="studio-search">
-          <Search />
-          <Input
+        <InputGroup className="studio-search">
+          <InputGroupAddon>
+            <Search />
+          </InputGroupAddon>
+          <InputGroupInput
             type="search"
             aria-label={"Search " + labels[section]}
             placeholder={"Search " + labels[section].toLowerCase() + "…"}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-        </div>
+        </InputGroup>
         {property && (
           <div className="studio-view-tools">
-            <select
-              aria-label="Filter by status"
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
-            >
-              <option value="">All statuses</option>
-              {["available", "sold", "rented", "coming-soon"].map((s) => (
-                <option key={s} value={s}>
-                  {display(s)}
-                </option>
-              ))}
-            </select>
-            <div
+            <AdminSelect
+              label="Filter by status"
+              value={status || "all"}
+              options={["all", "available", "sold", "rented", "coming-soon"]}
+              onChange={(value) => setStatus(value === "all" ? "" : value)}
+            />
+            <ToggleGroup
+              type="single"
               className="studio-view-switch"
-              role="group"
+              value={view}
+              onValueChange={(next) => {
+                if (next === "gallery" || next === "list") setView(next);
+              }}
               aria-label="Catalogue view"
             >
               {(["gallery", "list"] as const).map((mode) => {
                 const Icon = mode === "gallery" ? LayoutGrid : List;
                 return (
-                  <Button
-                    variant="ghost"
-                    size="icon"
+                  <ToggleGroupItem
+                    value={mode}
                     key={mode}
-                    aria-pressed={view === mode}
                     aria-label={
                       mode === "gallery" ? "Gallery view" : "List view"
                     }
                     title={mode === "gallery" ? "Gallery view" : "List view"}
-                    onClick={() => setView(mode)}
                   >
                     <Icon />
-                  </Button>
+                  </ToggleGroupItem>
                 );
               })}
-            </div>
+            </ToggleGroup>
           </div>
         )}
       </div>
@@ -217,7 +231,13 @@ export function CatalogueList({
                       {row.sample === true && " · Sample"}
                     </small>
                     <h2>
-                      <button onClick={() => onEdit(index)}>{title}</button>
+                      <Button
+                        variant="link"
+                        className="studio-title-button"
+                        onClick={() => onEdit(index)}
+                      >
+                        {title}
+                      </Button>
                     </h2>
                   </div>
                   <footer>
@@ -239,28 +259,28 @@ export function CatalogueList({
           })}
         </ul>
       ) : filtered.length ? (
-        <table className={"studio-table " + (property ? "is-property" : "")}>
-          <thead>
-            <tr>
-              <th>{property ? "Property" : "Entry"}</th>
+        <Table className={"studio-table " + (property ? "is-property" : "")}>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{property ? "Property" : "Entry"}</TableHead>
               {property && (
                 <>
-                  <th>Price</th>
-                  <th>Status</th>
+                  <TableHead>Price</TableHead>
+                  <TableHead>Status</TableHead>
                 </>
               )}
-              <th>
+              <TableHead>
                 <span className="sr-only">Actions</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {filtered.map(({ row, index }) => {
               const title = entryTitle(row),
                 photo = Array.isArray(row.images) ? row.images[0] : row.image;
               return (
-                <tr key={index}>
-                  <td>
+                <TableRow key={index}>
+                  <TableCell>
                     <div className="studio-record">
                       <Thumbnail
                         key={String(photo)}
@@ -268,13 +288,14 @@ export function CatalogueList({
                         src={photo}
                       />
                       <div>
-                        <button
+                        <Button
+                          variant="link"
                           type="button"
-                          className="studio-record-title"
+                          className="studio-record-title studio-title-button"
                           onClick={() => onEdit(index)}
                         >
                           {title}
-                        </button>
+                        </Button>
                         {row.location ? (
                           <small>
                             <MapPin size={13} />
@@ -286,24 +307,24 @@ export function CatalogueList({
                         ) : null}
                       </div>
                     </div>
-                  </td>
+                  </TableCell>
                   {property && (
                     <>
-                      <td className="studio-price">
+                      <TableCell className="studio-price">
                         {formatPrice(row.price as number | null) ||
                           "Price on request"}
-                      </td>
-                      <td className="studio-state">
+                      </TableCell>
+                      <TableCell className="studio-state">
                         <Badge
                           variant="outline"
                           data-status={String(row.status)}
                         >
                           {display(row.status)}
                         </Badge>
-                      </td>
+                      </TableCell>
                     </>
                   )}
-                  <td className="studio-row-actions">
+                  <TableCell className="studio-row-actions">
                     <RecordActions
                       title={title}
                       edit={() => onEdit(index)}
@@ -313,12 +334,12 @@ export function CatalogueList({
                           : () => onDelete(index)
                       }
                     />
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               );
             })}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       ) : (
         <div className="studio-empty">
           <Layers />

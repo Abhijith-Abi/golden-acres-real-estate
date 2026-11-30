@@ -176,29 +176,39 @@
   max-width: 360px;
   flex: 1;
 }
-.studio-search svg {
-  position: absolute;
-  left: 11px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 15px;
-  color: #65736c;
+.studio-search[data-slot="input-group"],
+.studio-view-tools [data-slot="select-trigger"] {
+  height: 40px;
 }
-.studio-search input {
-  padding-left: 35px;
-  height: 38px;
+.studio-view-tools [data-slot="select-trigger"] {
+  min-width: 140px;
 }
-.studio-toolbar select,
-.studio-editor select {
-  border: 1px solid var(--input);
-  border-radius: 8px;
-  padding: 8px;
+.studio-options {
+  --accent: #eaf0e8;
+  --accent-foreground: #234537;
   background: #fff;
-  font: inherit;
+  color: #263e33;
 }
-.studio-toolbar select {
-  font-size: 13px;
-  max-width: 130px;
+.studio-options [data-slot="select-item"] {
+  min-height: 36px;
+  padding-inline-start: 10px;
+}
+.studio-title-button[data-slot="button"] {
+  display: block;
+  height: auto;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  color: inherit;
+  font: inherit;
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.studio-table [data-slot="table-cell"] {
+  white-space: normal;
 }
 .studio-table {
   width: 100%;
@@ -355,7 +365,7 @@
   background: #fff;
 }
 .studio-editor [data-slot="dialog-header"] {
-  padding: 22px 42px 16px 24px;
+  padding: 20px 48px 16px var(--editor-inset);
   border-bottom: 1px solid var(--border);
 }
 .studio-editor [data-slot="dialog-title"],
@@ -372,67 +382,102 @@
 .studio-editor-scroll {
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 16px 24px 24px;
+}
+.studio-editor {
+  --editor-inset: 24px;
+  --field-gap: 16px;
+}
+.studio-editor-scroll {
+  padding: 20px var(--editor-inset) 24px;
 }
 .studio-editor fieldset {
   min-width: 0;
 }
-.studio-editor legend {
-  font-size: 15px;
-  font-weight: 650;
-  padding: 9px 0 12px;
+.studio-editor-scroll
+  > fieldset
+  > [data-slot="field-set"]
+  + [data-slot="field-set"] {
+  margin-top: 28px;
 }
-.ga-fields {
+.studio-editor [data-slot="field-legend"] {
+  margin: 0;
+  padding: 0 0 12px;
+  font-size: 16px;
+  font-weight: 650;
+  color: #29483b;
+}
+.studio-editor .ga-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: var(--field-gap) 20px;
+  align-items: start;
 }
-.ga-fields fieldset,
-.ga-fields .wide {
+.ga-fields [data-slot="field"] {
+  min-width: 0;
+  gap: 6px;
+}
+.ga-fields .wide,
+.ga-fields fieldset {
   grid-column: 1/-1;
 }
 .ga-fields fieldset {
-  border-top: 1px solid var(--border);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 16px 16px;
+  gap: 12px;
 }
-.ga-fields label {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
+.ga-fields fieldset legend {
+  font-size: 14px;
+  padding: 0 6px;
+}
+.ga-fields fieldset > button,
+.ga-row > button {
+  align-self: flex-start;
+}
+.ga-fields [data-slot="field-label"] {
   font-size: 13px;
+  line-height: 1.45;
   font-weight: 600;
 }
+.ga-fields [data-slot="field-description"] {
+  margin: 0;
+  font-size: 12px;
+}
+.ga-fields :is([data-slot="input"], [data-slot="select-trigger"]) {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+}
+.ga-fields [data-slot="textarea"] {
+  min-height: 84px;
+  resize: vertical;
+}
 .ga-fields .ga-check {
-  flex-direction: row;
+  min-height: 42px;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
   align-items: center;
 }
-.ga-fields small {
-  font-size: 11px;
-  color: var(--muted-foreground);
-  font-weight: 400;
+.ga-fields .studio-upload {
+  padding: 12px;
+  background: #f6f8f4;
+  border-radius: 8px;
+  margin-top: 4px;
 }
-.ga-fields input:not([type="checkbox"]),
-.ga-fields select {
-  height: 39px;
-}
-.ga-fields textarea {
-  min-height: 75px;
-}
-.ga-fields input[type="file"] {
+.studio-upload input[type="file"] {
+  padding: 6px 10px;
+  background: white;
   font-size: 12px;
-  font-weight: 400;
-  max-width: 100%;
-}
-.ga-fields input::file-selector-button {
-  background: #edf2ea;
-  border-radius: 4px;
-  padding: 5px;
-  margin-right: 7px;
 }
 .ga-row {
-  margin-bottom: 10px;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
 }
 .ga-row > button {
-  margin-top: 10px;
+  justify-self: start;
 }
 .studio-form-foot {
   display: flex;
@@ -441,7 +486,12 @@
   justify-content: flex-end;
   align-items: center;
   border-top: 1px solid var(--border);
-  padding: 13px 22px;
+  padding: 16px var(--editor-inset);
+}
+.studio-form-foot [data-slot="button"],
+.studio-confirm [data-slot="alert-dialog-footer"] button {
+  min-height: 40px;
+  padding-inline: 16px;
 }
 .studio-form-foot [role="alert"] {
   width: 100%;
@@ -514,23 +564,9 @@
   color: var(--muted-foreground);
   font-size: 14px;
 }
-.studio-auth label {
-  margin: 17px 0 7px;
-}
 .studio-auth input {
   background: white;
   height: 44px;
-}
-.studio-password {
-  position: relative;
-}
-.studio-password input {
-  padding-right: 45px;
-}
-.studio-password button {
-  position: absolute;
-  right: 5px;
-  top: 6px;
 }
 .studio-auth .studio-primary {
   width: 100%;
@@ -609,8 +645,9 @@
     padding: 12px;
     gap: 6px;
   }
-  .studio-toolbar select {
-    max-width: 104px;
+  .studio-view-tools [data-slot="select-trigger"] {
+    flex: 1;
+    min-width: 0;
   }
   .studio-search {
     min-width: 0;
@@ -665,19 +702,22 @@
   .studio-editor-scroll {
     padding: 12px 16px;
   }
-  .ga-fields {
-    grid-template-columns: 1fr;
-    gap: 12px;
+  .studio-editor .ga-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .studio-editor {
+    --editor-inset: 16px;
   }
   .studio-editor [data-slot="dialog-header"] {
-    padding: 18px 38px 12px 16px;
+    padding: 16px 44px 16px var(--editor-inset);
   }
   .studio-form-foot {
-    padding: 12px;
+    padding: 12px var(--editor-inset) max(12px, env(safe-area-inset-bottom));
   }
   .studio-auth input,
   .studio-editor input,
-  .studio-editor select,
+  .studio-editor [data-slot="select-trigger"],
   .studio-editor textarea,
   .studio-search input {
     font-size: 16px;
@@ -713,7 +753,7 @@
   border-radius: 8px;
   background: #f5f6f2;
 }
-.studio-view-switch button[aria-pressed="true"] {
+.studio-view-switch button[data-state="on"] {
   background: #254a3c;
   color: white;
 }
@@ -878,4 +918,13 @@
     width: 40px;
     height: 40px;
   }
+}
+
+.studio-auth [data-slot="input-group"] {
+  height: 44px;
+  background: white;
+}
+.studio-auth [data-slot="input-group"] input {
+  height: 100%;
+  background: transparent;
 }

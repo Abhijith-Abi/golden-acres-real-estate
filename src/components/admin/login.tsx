@@ -4,7 +4,18 @@ import { useState, useTransition } from "react";
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import {
+  Field,
+  FieldGroup,
+  FieldLabel,
+  FieldError,
+} from "@/components/ui/field";
+import {
+  InputGroup,
+  InputGroupInput,
+  InputGroupAddon,
+  InputGroupButton,
+} from "@/components/ui/input-group";
 import { signIn } from "@/app/admin/actions";
 import { Brand } from "./admin-shell";
 
@@ -41,34 +52,42 @@ export function Login() {
         >
           <h1>Admin sign-in</h1>
           <p>Sign in to manage the Golden Acres website.</p>
-          <Label htmlFor="email">Email address</Label>
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="username"
-            required
-          />
-          <Label htmlFor="password">Password</Label>
-          <div className="studio-password">
-            <Input
-              id="password"
-              name="password"
-              type={visible ? "text" : "password"}
-              autoComplete="current-password"
-              required
-            />
-            <Button
-              variant="ghost"
-              size="icon"
-              type="button"
-              onClick={() => setVisible(!visible)}
-              aria-label={visible ? "Hide password" : "Show password"}
-            >
-              {visible ? <EyeOff /> : <Eye />}
-            </Button>
-          </div>
-          {message && <p role="alert">{message}</p>}
+          <FieldGroup>
+            <Field>
+              <FieldLabel htmlFor="email">Email address</FieldLabel>
+              <Input
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="username"
+                required
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="password">Password</FieldLabel>
+              <InputGroup>
+                <InputGroupInput
+                  id="password"
+                  name="password"
+                  type={visible ? "text" : "password"}
+                  autoComplete="current-password"
+                  required
+                />
+                <InputGroupAddon align="inline-end">
+                  <InputGroupButton
+                    variant="ghost"
+                    size="icon-sm"
+                    type="button"
+                    onClick={() => setVisible(!visible)}
+                    aria-label={visible ? "Hide password" : "Show password"}
+                  >
+                    {visible ? <EyeOff /> : <Eye />}
+                  </InputGroupButton>
+                </InputGroupAddon>
+              </InputGroup>
+            </Field>
+          </FieldGroup>
+          <FieldError>{message}</FieldError>
           <Button className="studio-primary" disabled={busy}>
             {busy ? "Signing in…" : "Sign in"}
             <ArrowRight />

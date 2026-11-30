@@ -1,4 +1,5 @@
 "use client";
+import { FieldError } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -114,7 +115,7 @@ export function EditorDialog({
               </fieldset>
             </div>
             <div className="studio-form-foot">
-              {error && <p role="alert">{error}</p>}
+              <FieldError>{error}</FieldError>
               <Button
                 type="button"
                 variant="outline"

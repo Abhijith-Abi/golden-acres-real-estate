@@ -112,9 +112,9 @@ export function AdminShell({
         ))}
       </nav>
       <form className="studio-signout" action={signOut}>
-        <button>
+        <Button variant="ghost" type="submit">
           <LogOut /> Sign out
-        </button>
+        </Button>
       </form>
     </>
   );

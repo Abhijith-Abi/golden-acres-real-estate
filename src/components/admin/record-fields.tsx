@@ -1,4 +1,15 @@
 "use client";
+import { useId } from "react";
+import {
+  Field as FormField,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from "@/components/ui/field";
+import { Checkbox } from "@/components/ui/checkbox";
+import { AdminSelect } from "./admin-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -60,14 +71,16 @@ export function RecordFields({
   optional?: boolean;
   path?: string;
 }) {
+  const id = useId();
+  const hintId = id + "-hint";
   const schema = field.anyOf?.find((s) => s.type !== "null") ?? field;
   const title = label(name);
   if (schema.properties) {
     const record = (value ?? {}) as Entry;
     return (
-      <fieldset data-editor-path={path}>
-        <legend>{title}</legend>
-        <div className="ga-fields">
+      <FieldSet data-editor-path={path}>
+        <FieldLegend>{title}</FieldLegend>
+        <FieldGroup className="ga-fields">
           {Object.entries(schema.properties).map(([key, child]) => (
             <RecordFields
               key={key}
@@ -84,8 +97,8 @@ export function RecordFields({
               }}
             />
           ))}
-        </div>
-      </fieldset>
+        </FieldGroup>
+      </FieldSet>
     );
   }
   if (schema.items) {
@@ -93,26 +106,26 @@ export function RecordFields({
     const item = schema.items;
     if (item.type === "string")
       return (
-        <div className="wide">
-          <label className="wide">
-            {title} <small>One per line</small>
-            <Textarea
-              data-editor-path={path}
-              aria-label={title}
-              value={rows.join("\n")}
-              onChange={(e) =>
-                change(e.target.value ? e.target.value.split("\n") : [])
-              }
-            />
-          </label>
+        <FormField className="wide">
+          <FieldLabel htmlFor={id}>{title}</FieldLabel>
+          <Textarea
+            data-editor-path={path}
+            id={id}
+            aria-describedby={hintId}
+            value={rows.join("\n")}
+            onChange={(e) =>
+              change(e.target.value ? e.target.value.split("\n") : [])
+            }
+          />
+          <FieldDescription id={hintId}>One per line</FieldDescription>
           {name === "images" && (
             <Upload add={(url) => change([...rows.filter(Boolean), url])} />
           )}
-        </div>
+        </FormField>
       );
     return (
-      <fieldset data-editor-path={path}>
-        <legend>{title}</legend>
+      <FieldSet data-editor-path={path}>
+        <FieldLegend>{title}</FieldLegend>
         {rows.map((row, i) => (
           <div className="ga-row" key={i}>
             <RecordFields
@@ -140,35 +153,34 @@ export function RecordFields({
         >
           Add item
         </Button>
-      </fieldset>
+      </FieldSet>
     );
   }
   if (schema.type === "boolean")
     return (
-      <label className="ga-check">
-        <input
+      <FormField orientation="horizontal" className="ga-check">
+        <Checkbox
+          id={id}
           data-editor-path={path}
-          type="checkbox"
           checked={value === true}
-          onChange={(e) => change(e.target.checked)}
+          onCheckedChange={(checked) => change(checked === true)}
         />
-        {title}
-      </label>
+        <FieldLabel htmlFor={id}>{title}</FieldLabel>
+      </FormField>
     );
   if (schema.enum)
     return (
-      <label>
-        {title}
-        <select
-          data-editor-path={path}
+      <FormField>
+        <FieldLabel htmlFor={id}>{title}</FieldLabel>
+        <AdminSelect
+          id={id}
+          label={title}
+          path={path}
           value={String(value ?? "")}
-          onChange={(e) => change(e.target.value)}
-        >
-          {schema.enum.map((opt) => (
-            <option key={opt}>{opt}</option>
-          ))}
-        </select>
-      </label>
+          options={schema.enum}
+          onChange={change}
+        />
+      </FormField>
     );
   const numeric = ["integer", "number"].includes(schema.type ?? "");
   const long = [
@@ -201,26 +213,29 @@ export function RecordFields({
       name === "floorPlan" ||
       schema.pattern?.includes("unsplash"));
   return (
-    <div className={long ? "wide" : ""}>
-      <label className={long ? "wide" : ""}>
-        {title}
-        {name === "price" && field.anyOf && (
-          <small> Leave blank for price on request</small>
-        )}
-        {long ? (
-          <Textarea data-editor-path={path} aria-label={title} {...props} />
-        ) : (
-          <Input
-            data-editor-path={path}
-            aria-label={title}
-            type={numeric ? "number" : "text"}
-            step={schema.type === "integer" ? "1" : "any"}
-            min={numeric ? 0 : undefined}
-            {...props}
-          />
-        )}
-      </label>
+    <FormField className={long ? "wide" : undefined}>
+      <FieldLabel htmlFor={id}>{title}</FieldLabel>
+      {long ? (
+        <Textarea data-editor-path={path} id={id} {...props} />
+      ) : (
+        <Input
+          data-editor-path={path}
+          id={id}
+          type={numeric ? "number" : "text"}
+          aria-describedby={
+            name === "price" && field.anyOf ? hintId : undefined
+          }
+          step={schema.type === "integer" ? "1" : "any"}
+          min={numeric ? 0 : undefined}
+          {...props}
+        />
+      )}
+      {name === "price" && field.anyOf && (
+        <FieldDescription id={hintId}>
+          Leave blank for price on request.
+        </FieldDescription>
+      )}
       {photo && <Upload add={(url) => change(url)} />}
-    </div>
+    </FormField>
   );
 }

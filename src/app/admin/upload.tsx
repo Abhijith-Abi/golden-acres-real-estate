@@ -1,16 +1,21 @@
 "use client";
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useId, useState } from "react";
+
+import { Field, FieldLabel, FieldDescription } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 
 export const UploadActivity = createContext<(busy: boolean) => void>(() => {});
 
 export function Upload({ add }: { add: (url: string) => void }) {
+  const id = useId();
   const setFormBusy = useContext(UploadActivity);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   return (
-    <label>
-      Upload photo
-      <input
+    <Field className="studio-upload">
+      <FieldLabel htmlFor={id}>Upload photo</FieldLabel>
+      <Input
+        id={id}
         type="file"
         accept="image/jpeg,image/png,image/webp"
         disabled={busy}
@@ -43,7 +48,9 @@ export function Upload({ add }: { add: (url: string) => void }) {
           }
         }}
       />
-      <small aria-live="polite">{message}</small>
-    </label>
+      <FieldDescription role="status">
+        {message || "JPEG, PNG or WebP, up to 4 MB."}
+      </FieldDescription>
+    </Field>
   );
 }

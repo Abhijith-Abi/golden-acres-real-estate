@@ -1,3 +1,5 @@
+import { notFound } from "next/navigation";
+import { validStaffKey } from "@/lib/cms/staff-access";
 import { z } from "zod";
 import { isAdmin } from "@/lib/cms/auth";
 import { catalogue } from "@/lib/cms/store";
@@ -11,7 +13,11 @@ export const metadata = {
   title: "Site administration",
   robots: { index: false, follow: false },
 };
-export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
+export default async function AdminPage({
+  params,
+  searchParams,
+}: PageProps<"/staff/[accessKey]">) {
+  if (!validStaffKey((await params).accessKey)) notFound();
   if (!(await isAdmin())) return <Login />;
   const { content, revisions } = await catalogue();
   const { section: selected } = await searchParams;

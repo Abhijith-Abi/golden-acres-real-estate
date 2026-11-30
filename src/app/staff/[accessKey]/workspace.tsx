@@ -1,4 +1,5 @@
 "use client";
+import { useStaffRoute } from "@/components/admin/use-staff-route";
 import { useRef, useState, useTransition } from "react";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -42,6 +43,7 @@ export function Workspace({
   schema: Field;
   section: Section;
 }) {
+  const { accessKey } = useStaffRoute();
   const [rows, setRows] = useState(initial),
     [version, setVersion] = useState(revision),
     [draft, setDraft] = useState<Entry | null>(null),
@@ -73,7 +75,7 @@ export function Workspace({
     setError("");
     start(async () => {
       try {
-        const result = await saveSection(section, next, version);
+        const result = await saveSection(accessKey, section, next, version);
         if ("error" in result) {
           setError(result.error || "Save failed.");
           if ("fieldPath" in result && result.fieldPath) {

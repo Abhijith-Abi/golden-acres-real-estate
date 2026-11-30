@@ -138,7 +138,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         {gaId && (
-          <>
+          <PublicChrome>
             <Script
               strategy="afterInteractive"
               src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
@@ -155,7 +155,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                 `,
               }}
             />
-          </>
+          </PublicChrome>
         )}
       </head>
       <body className="flex min-h-full flex-col">

@@ -1,4 +1,5 @@
 "use client";
+import { useStaffRoute } from "@/components/admin/use-staff-route";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -28,7 +29,7 @@ import {
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { labels, type Section } from "@/lib/cms/models";
-import { signOut } from "@/app/admin/actions";
+import { signOut } from "@/app/staff/[accessKey]/actions";
 
 export const sectionIcons = {
   properties: House,
@@ -81,6 +82,7 @@ export function AdminShell({
   action?: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const { path } = useStaffRoute();
   const [open, setOpen] = useState(false);
   const title = active === "enquiries" ? "Enquiries" : labels[active];
   const nav = (
@@ -99,8 +101,8 @@ export function AdminShell({
                   onClick={() => setOpen(false)}
                   href={
                     key === "enquiries"
-                      ? "/admin/enquiries"
-                      : "/admin?section=" + key
+                      ? `${path}/enquiries`
+                      : path + "?section=" + key
                   }
                 >
                   <Icon />

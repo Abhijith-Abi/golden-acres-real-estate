@@ -1,4 +1,5 @@
 "use client";
+import { useStaffRoute } from "@/components/admin/use-staff-route";
 import { createContext, useContext, useId, useState } from "react";
 
 import { Field, FieldLabel, FieldDescription } from "@/components/ui/field";
@@ -7,6 +8,7 @@ import { Input } from "@/components/ui/input";
 export const UploadActivity = createContext<(busy: boolean) => void>(() => {});
 
 export function Upload({ add }: { add: (url: string) => void }) {
+  const { path } = useStaffRoute();
   const id = useId();
   const setFormBusy = useContext(UploadActivity);
   const [message, setMessage] = useState("");
@@ -31,7 +33,7 @@ export function Upload({ add }: { add: (url: string) => void }) {
           setBusy(true);
           setMessage("Uploading…");
           try {
-            const res = await fetch("/api/admin/images", {
+            const res = await fetch(`${path}/images`, {
               method: "POST",
               body: file,
             });

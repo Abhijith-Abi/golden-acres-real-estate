@@ -25,6 +25,10 @@ const nextConfig: NextConfig = {
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
         ],
       },
+      { source: "/staff/:path*", headers: [
+        {key:"Referrer-Policy",value:"no-referrer"},
+        {key:"X-Robots-Tag",value:"noindex, nofollow"},
+      ] },
     ];
   },
 };

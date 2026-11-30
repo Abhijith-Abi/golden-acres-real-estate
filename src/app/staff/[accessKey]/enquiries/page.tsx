@@ -7,7 +7,8 @@ import {
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { validStaffKey } from "@/lib/cms/staff-access";
+import { notFound, redirect } from "next/navigation";
 import { isAdmin } from "@/lib/cms/auth";
 import { db } from "@/lib/cms/firebase";
 import "../admin.css";
@@ -17,9 +18,13 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 export default async function Enquiries({
+  params,
   searchParams,
-}: PageProps<"/admin/enquiries">) {
-  if (!(await isAdmin())) redirect("/admin");
+}: PageProps<"/staff/[accessKey]/enquiries">) {
+  const { accessKey } = await params;
+  if (!validStaffKey(accessKey)) notFound();
+  const path = `/staff/${accessKey}`;
+  if (!(await isAdmin())) redirect(path);
   const { after } = await searchParams;
   const base = db()
     .collection("enquiries")
@@ -76,7 +81,7 @@ export default async function Enquiries({
           </Accordion>
           {docs.length > 25 && (
             <Button asChild variant="outline">
-              <Link href={`/admin/enquiries?after=${docs[24].id}`}>
+              <Link href={`${path}/enquiries?after=${docs[24].id}`}>
                 Older enquiries →
               </Link>
             </Button>

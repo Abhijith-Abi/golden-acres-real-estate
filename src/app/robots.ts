@@ -28,8 +28,8 @@ const aiCrawlers = [
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
-      { userAgent: "*", allow: "/", disallow: ["/api/", "/admin"] },
-      { userAgent: aiCrawlers, allow: "/", disallow: ["/api/", "/admin"] },
+      { userAgent: "*", allow: "/", disallow: ["/api/", "/staff/"] },
+      { userAgent: aiCrawlers, allow: "/", disallow: ["/api/", "/staff/"] },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
   };

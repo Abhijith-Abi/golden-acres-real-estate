@@ -63,7 +63,7 @@ src/
 
 ## 5. Firebase administration
 
-Open `/admin` to manage page headings and introductions, properties, prices, photos, projects, services, locations, buying guides, FAQs, Instagram posts, testimonials, navigation and business details. The first authorized sign-in copies the original catalogue into missing Firestore sections. Subsequent sign-ins preserve all changes, including deliberately empty sections. An unconfigured checkout displays the bundled catalogue.
+Set the server-only `STAFF_ACCESS_KEY` in your deployment environment (32–128 URL-safe characters). Generate one with `node -p "require('node:crypto').randomBytes(24).toString('base64url')"`. Open `/staff/<STAFF_ACCESS_KEY>` to manage page headings and introductions, properties, prices, photos, projects, services, locations, buying guides, FAQs, Instagram posts, testimonials, navigation and business details. The first authorized sign-in copies the original catalogue into missing Firestore sections. Subsequent sign-ins preserve all changes, including deliberately empty sections. An unconfigured checkout displays the bundled catalogue.
 
 ### Connect a live project
 

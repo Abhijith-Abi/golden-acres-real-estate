@@ -9,7 +9,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { RecordFields, type Entry, type Field } from "./record-fields";
-import { UploadActivity } from "@/app/admin/upload";
+import { UploadActivity } from "@/app/staff/[accessKey]/upload";
 const propertyGroups: Record<string, string[]> = {
   "Listing details": [
     "title",

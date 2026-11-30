@@ -1,9 +1,15 @@
 import { randomUUID } from "node:crypto";
+import { validStaffKey } from "@/lib/cms/staff-access";
 import sharp from "sharp";
 import { isAdmin } from "@/lib/cms/auth";
 import { mediaBucket } from "@/lib/cms/firebase";
 
-export async function POST(request: Request) {
+export async function POST(
+  request: Request,
+  { params }: RouteContext<"/staff/[accessKey]/images">,
+) {
+  if (!validStaffKey((await params).accessKey))
+    return new Response(null, { status: 404 });
   if (!(await isAdmin()))
     return Response.json(
       { error: "Sign in to upload photos." },

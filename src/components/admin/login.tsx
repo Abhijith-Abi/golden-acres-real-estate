@@ -1,4 +1,5 @@
 "use client";
+import { useStaffRoute } from "@/components/admin/use-staff-route";
 import Image from "next/image";
 import { useState, useTransition } from "react";
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
@@ -16,10 +17,11 @@ import {
   InputGroupAddon,
   InputGroupButton,
 } from "@/components/ui/input-group";
-import { signIn } from "@/app/admin/actions";
+import { signIn } from "@/app/staff/[accessKey]/actions";
 import { Brand } from "./admin-shell";
 
 export function Login() {
+  const { accessKey } = useStaffRoute();
   const [message, setMessage] = useState(""),
     [busy, start] = useTransition(),
     [visible, setVisible] = useState(false);
@@ -27,8 +29,8 @@ export function Login() {
     <div className="studio-login">
       <div className="studio-photo">
         <Image
-          src="/properties/chanthavila-3bhk-villa/01-exterior-facade.jpg"
-          alt="Exterior of the Chanthavila villa"
+          src="/properties/chanthavila-3bhk-villa/02-living-room.jpg"
+          alt="Living room of the Chanthavila villa"
           fill
           priority
           sizes="(min-width: 800px) 51vw, 100vw"
@@ -43,14 +45,14 @@ export function Login() {
           action={(data) =>
             start(async () => {
               try {
-                setMessage(await signIn(data));
+                setMessage(await signIn(accessKey, data));
               } catch {
                 setMessage("Sign-in failed. Please try again.");
               }
             })
           }
         >
-          <h1>Admin sign-in</h1>
+          <h1>Staff sign-in</h1>
           <p>Sign in to manage the Golden Acres website.</p>
           <FieldGroup>
             <Field>

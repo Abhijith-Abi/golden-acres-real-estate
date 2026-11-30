@@ -13,7 +13,7 @@ import { AdminSelect } from "./admin-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Upload } from "@/app/admin/upload";
+import { Upload } from "@/app/staff/[accessKey]/upload";
 export type Value = string | number | boolean | null | Value[] | Entry;
 export interface Entry {
   [key: string]: Value;

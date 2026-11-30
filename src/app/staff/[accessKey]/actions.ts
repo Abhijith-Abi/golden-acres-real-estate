@@ -1,13 +1,15 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
+import { validStaffKey } from "@/lib/cms/staff-access";
 import { z } from "zod";
 import { initializeCatalogue } from "@/lib/cms/store";
 import { auth, configured, db } from "@/lib/cms/firebase";
 import { isAdmin, sessionName } from "@/lib/cms/auth";
 import { models, type Section } from "@/lib/cms/models";
 
-export async function signIn(form: FormData) {
+export async function signIn(accessKey: string, form: FormData) {
+  if (!validStaffKey(accessKey)) return "Staff access is unavailable.";
   if (!configured || !process.env.FIREBASE_WEB_API_KEY)
     return "Configure Firebase to enable admin sign-in.";
   const host = process.env.FIREBASE_AUTH_EMULATOR_HOST;
@@ -50,11 +52,12 @@ export async function signOut() {
 }
 
 export async function saveSection(
+  accessKey: string,
   section: Section,
   input: unknown,
   previous: string,
 ) {
-  if (!(await isAdmin()))
+  if (!validStaffKey(accessKey) || !(await isAdmin()))
     return { error: "Your session has expired. Sign in again." };
   if (!Object.hasOwn(models, section)) return { error: "Unknown section." };
   const result = z.array(models[section]).safeParse(input);

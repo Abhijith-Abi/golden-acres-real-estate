@@ -103,10 +103,8 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       // Google favicon rules: square, multiple of 48px, stable crawlable URLs.
-      // The SVG (140 KB, embeds a raster) and the 32px PNG are not declared;
-      // /favicon.ico still contains 16/32/48 for legacy clients.
-      { url: "/favicon.ico", sizes: "48x48" },
       { url: "/favicon-48x48.png", type: "image/png", sizes: "48x48" },
+      { url: "/favicon.ico", sizes: "48x48" },
       { url: "/favicon-96x96.png", type: "image/png", sizes: "96x96" },
       { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
     ],

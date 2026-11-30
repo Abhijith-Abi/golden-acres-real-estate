@@ -21,7 +21,7 @@ const categoryNames: Record<string, string> = {
  *   - Lower Trio (Three balanced 300px cards including the Portfolio VIP Tile)
  */
 export function FeaturedProperties() {
-  const lead = properties.find((p) => p.slug === "sample-residence-kazhakootam") || properties[0];
+  const lead = properties.find((p) => !p.sample) || properties[0];
   const p2 = properties.find((p) => p.slug === "sample-apartment-anayara") || properties[1];
   const p3 = properties.find((p) => p.slug === "sample-commercial-enchakkal") || properties[2];
   const p4 = properties.find((p) => p.slug === "sample-plot-vellayani") || properties[3];

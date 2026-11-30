@@ -21,6 +21,9 @@
   font-family: var(--font-sans), sans-serif;
 }
 .studio-shell {
+  --header-height: 68px;
+  --page-width: 1580px;
+  --page-gutter: clamp(18px, 4vw, 64px);
   display: grid;
   grid-template-columns: 232px minmax(0, 1fr);
   min-height: 100dvh;
@@ -49,6 +52,14 @@
   background: #18223b;
   border-bottom: 1px solid #263650;
   color: #fff;
+}
+.studio-rail > .studio-brand {
+  height: var(--header-height);
+  flex-shrink: 0;
+  padding-block: 0;
+  position: sticky;
+  top: 0;
+  z-index: 1;
 }
 .studio-brand img {
   object-fit: contain;
@@ -122,13 +133,13 @@
   top: 0;
   z-index: 20;
   box-shadow: 0 2px 10px #131b3212;
-  height: 68px;
+  height: var(--header-height);
   background: #18223b;
   border-bottom: 1px solid #263650;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 clamp(18px, 4vw, 64px);
+  padding-inline: calc(var(--page-gutter) + max(0px, (100% - var(--page-width)) / 2));
   gap: 10px;
 }
 .studio-bar > div {
@@ -146,8 +157,8 @@
   display: none;
 }
 .studio-page {
-  padding: clamp(24px, 3.3vw, 52px) clamp(18px, 4vw, 64px) 60px;
-  max-width: 1580px;
+  padding: clamp(24px, 3.3vw, 52px) var(--page-gutter) 60px;
+  max-width: var(--page-width);
   margin: auto;
 }
 .studio-heading {
@@ -595,9 +606,8 @@
   .studio-shell {
     grid-template-columns: 194px minmax(0, 1fr);
   }
-  .studio-page,
-  .studio-bar {
-    padding-inline: 20px;
+  .studio-shell {
+    --page-gutter: 20px;
   }
   .studio-record {
     gap: 8px;
@@ -646,9 +656,8 @@
   }
 }
 @media (max-width: 620px) {
-  .studio-page,
-  .studio-bar {
-    padding-inline: 14px;
+  .studio-shell {
+    --page-gutter: 14px;
   }
   .studio-bar > div > span,
   .studio-bar > div > svg {

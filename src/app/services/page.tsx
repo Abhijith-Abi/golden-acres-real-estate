@@ -1,3 +1,6 @@
+import { getPageCopy, pageMetadata } from "@/lib/cms/pages";
+import { getSettings } from "@/lib/cms/store";
+import { getContent } from "@/lib/cms/store";
 import Image from "next/image";
 import {
   Home,
@@ -12,29 +15,29 @@ import { PageHero } from "@/components/layout/PageHero";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Reveal, ImageReveal } from "@/components/ui/motion-primitives";
 import { EnquiryCTA } from "@/components/sections/EnquiryCTA";
-import { services } from "@/data/services";
-import { imagery } from "@/data/imagery";
 import type { Service } from "@/types";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { buildMetadata, coreKeywords } from "@/lib/seo";
+import { coreKeywords } from "@/lib/seo";
 import { ORG_ID, breadcrumbSchema, webPageSchema } from "@/lib/schema";
 import { absoluteUrl } from "@/lib/seo";
 
 const servicesDescription =
   "Property buying, selling, land valuation, and investment advisory in Trivandrum from Golden Acres Real Estates. Honest, dedicated guidance.";
 
-export const metadata = buildMetadata({
-  title: "Real Estate Services",
-  description: servicesDescription,
-  path: "/services",
-  keywords: [
-    "property buying assistance Trivandrum",
-    "sell property in Trivandrum",
-    "land advisory Kerala",
-    "property investment consultation Trivandrum",
-    ...coreKeywords.slice(0, 5),
-  ],
-});
+export async function generateMetadata() {
+  return pageMetadata({
+    title: "Real Estate Services",
+    description: servicesDescription,
+    path: "/services",
+    keywords: [
+      "property buying assistance Trivandrum",
+      "sell property in Trivandrum",
+      "land advisory Kerala",
+      "property investment consultation Trivandrum",
+      ...coreKeywords.slice(0, 5),
+    ],
+  });
+}
 
 const iconMap: Record<Service["icon"], React.ComponentType<{ className?: string }>> = {
   Home,
@@ -64,7 +67,10 @@ const processSteps = [
   },
 ];
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const copy = await getPageCopy("/services");
+  const { imagery } = await getSettings();
+  const { services } = await getContent();
   return (
     <>
       <JsonLd
@@ -79,7 +85,9 @@ export default function ServicesPage() {
               name: "Real estate services in Trivandrum",
               description: servicesDescription,
               path: "/services",
-            }),
+            ...(copy?.heading && { name: copy.heading }),
+            ...(copy?.introduction && { description: copy.introduction }),
+          }),
             mainEntity: {
               "@type": "ItemList",
               itemListElement: services.map((s, i) => ({
@@ -100,6 +108,7 @@ export default function ServicesPage() {
         ]}
       />
       <PageHero
+        copy={copy}
         breadcrumb="Services"
         eyebrow="What we do"
         title={
@@ -151,18 +160,7 @@ export default function ServicesPage() {
                     {service.description}
                   </p>
                   <ul className="mt-6 space-y-2.5">
-                    {(i === 0
-                      ? ["Guided property visits", "Document & title verification", "Price negotiation support", "Registration-day coordination"]
-                      : i === 1
-                        ? ["Presentation & photography advice", "Buyer screening & viewings", "Honest valuation guidance", "Paperwork coordination"]
-                        : i === 2
-                          ? ["Residential & mixed-use plots", "Boundary & access checks", "Title & classification review", "Build-ready advice"]
-                          : i === 3
-                            ? ["Growth-corridor analysis", "Rental-yield perspective", "Portfolio & resale thinking", "Long-term area outlook"]
-                            : i === 4
-                              ? ["First homes & upgrades", "Villas, houses & apartments", "Neighbourhood matching", "Resale guidance"]
-                              : ["Retail & office spaces", "Frontage & footfall analysis", "Lease or purchase advisory", "Multi-tenant guidance"]
-                    ).map((point) => (
+                    {(service.highlights ?? []).map((point) => (
                       <li key={point} className="flex items-center gap-2.5 text-[14px] text-charcoal/80">
                         <CheckCircle2 className="size-4 shrink-0 text-gold-deep" aria-hidden />
                         {point}

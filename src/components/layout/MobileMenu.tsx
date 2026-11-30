@@ -1,11 +1,11 @@
 "use client";
+import { useSettings } from "@/components/providers/SettingsProvider";
+
+import type { Content } from "@/lib/cms/models";
 
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, X } from "lucide-react";
 import Link from "next/link";
-import { navigation } from "@/data/navigation";
-import { contact } from "@/config/contact";
-import { social } from "@/config/social";
 import { Logo } from "./Logo";
 import { buildWhatsAppUrl, generalEnquiryMessage } from "@/lib/whatsapp";
 import { InstagramIcon } from "@/components/ui/icons";
@@ -14,12 +14,16 @@ import { cn } from "@/lib/utils";
 
 /** Full-screen charcoal mobile navigation with staggered link reveal. */
 export function MobileMenu({
+  navigation,
   open,
   onClose,
 }: {
+  navigation: Content["navigation"];
   open: boolean;
   onClose: () => void;
 }) {
+
+  const { contact, social } = useSettings();
   const links = [
     ...navigation,
     { label: "Enquire Now", href: "/contact" },

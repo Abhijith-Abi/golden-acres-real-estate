@@ -1,3 +1,4 @@
+import { configured, db } from "@/lib/cms/firebase";
 import { NextResponse } from "next/server";
 import { enquirySchema } from "@/lib/validations/enquiry";
 import { contactSchema } from "@/lib/validations/contact";
@@ -16,7 +17,7 @@ import { contactSchema } from "@/lib/validations/contact";
  */
 export async function POST(request: Request) {
   const webhookUrl = process.env.ENQUIRY_WEBHOOK_URL;
-  if (!webhookUrl) {
+  if (!webhookUrl && !configured) {
     return NextResponse.json(
       {
         ok: false,
@@ -71,9 +72,11 @@ export async function POST(request: Request) {
     source: "golden-acres-website",
   };
 
+  let stored = false;
   try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 8000);
+    if (configured) { await db().collection("enquiries").add(lead); stored = true; }
+    if (!webhookUrl) return NextResponse.json({ ok: true, message: "Enquiry received." });
+
     const res = await fetch(webhookUrl, {
       method: "POST",
       headers: {
@@ -84,11 +87,11 @@ export async function POST(request: Request) {
           : {}),
       },
       body: JSON.stringify(lead),
-      signal: controller.signal,
+      signal: AbortSignal.timeout(8000),
     });
-    clearTimeout(timeout);
 
-    if (!res.ok) {
+
+    if (!res.ok && !configured) {
       return NextResponse.json(
         {
           ok: false,
@@ -98,6 +101,7 @@ export async function POST(request: Request) {
       );
     }
   } catch {
+    if (stored) return NextResponse.json({ ok: true, message: "Enquiry received." });
     return NextResponse.json(
       {
         ok: false,

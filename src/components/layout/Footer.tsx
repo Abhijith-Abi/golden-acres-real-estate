@@ -1,14 +1,11 @@
 "use client";
+import { useSettings } from "@/components/providers/SettingsProvider";
+
+import type { Content } from "@/lib/cms/models";
 
 import Link from "next/link";
-import { Phone, MapPin, Mail, ArrowUp, ArrowRight, ShieldCheck, CheckCircle2 } from "lucide-react";
+import { Phone, MapPin, ArrowUp, ArrowRight, CheckCircle2 } from "lucide-react";
 import { Logo } from "./Logo";
-import { navigation } from "@/data/navigation";
-import { locations } from "@/data/locations";
-import { propertyTypePages } from "@/data/property-types";
-import { brand } from "@/config/brand";
-import { contact } from "@/config/contact";
-import { social } from "@/config/social";
 import { InstagramIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { buildWhatsAppUrl, generalEnquiryMessage } from "@/lib/whatsapp";
 
@@ -17,7 +14,8 @@ import { buildWhatsAppUrl, generalEnquiryMessage } from "@/lib/whatsapp";
  * Features an editorial pre-footer consultation prompt, balanced 4-column
  * architectural grid, direct advisory lines, trust credentials, and an interactive back-to-top.
  */
-export function Footer() {
+export function Footer({ navigation, locations, propertyTypePages }: Pick<Content, "navigation" | "locations" | "propertyTypePages">) {
+  const { brand, contact, social } = useSettings();
   const year = new Date().getFullYear();
 
   const scrollToTop = () => {

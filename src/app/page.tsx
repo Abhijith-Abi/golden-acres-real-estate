@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import { getPageCopy, pageMetadata } from "@/lib/cms/pages";
+import { getContent } from "@/lib/cms/store";
 import { Hero } from "@/components/sections/Hero";
 import { Introduction } from "@/components/sections/Introduction";
 import { FeaturedProperties } from "@/components/sections/FeaturedProperties";
@@ -11,23 +12,24 @@ import { EnquiryCTA } from "@/components/sections/EnquiryCTA";
 import { AreasSection } from "@/components/sections/AreasSection";
 import { FaqSection } from "@/components/sections/FaqSection";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { generalFaqs } from "@/data/faqs";
 import { faqSchema, webPageSchema } from "@/lib/schema";
-import { testimonials } from "@/data/testimonials";
 import { site } from "@/config/social";
-import { buildMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = buildMetadata({
-  title: "Golden Acres Real Estates — Real Estate in Trivandrum",
-  description:
-    "Golden Acres Real Estates (goldenacresrealestate.co.in): Premier property consultants in Trivandrum for land, plots, flats, and luxury villas in Kerala.",
-  ogDescription:
-    "Premier property consultants in Trivandrum for land, plots, flats & luxury villas in Kerala. Find your dream property.",
-  path: "/",
-  absoluteTitle: true,
-});
+export async function generateMetadata() {
+  return pageMetadata({
+    title: "Golden Acres Real Estates — Real Estate in Trivandrum",
+    description:
+      "Golden Acres Real Estates (goldenacresrealestate.co.in): Premier property consultants in Trivandrum for land, plots, flats, and luxury villas in Kerala.",
+    ogDescription:
+      "Premier property consultants in Trivandrum for land, plots, flats & luxury villas in Kerala. Find your dream property.",
+    path: "/",
+    absoluteTitle: true,
+  });
+}
 
-export default function HomePage() {
+export default async function HomePage() {
+  const copy = await getPageCopy("/");
+  const { generalFaqs, testimonials } = await getContent();
   return (
     <>
       <JsonLd
@@ -37,11 +39,13 @@ export default function HomePage() {
             description:
               "Golden Acres Real Estates (goldenacresrealestate.co.in): Premier property consultants in Trivandrum for land, plots, flats, and luxury villas in Kerala.",
             path: "/",
+            ...(copy?.heading && { name: copy.heading }),
+            ...(copy?.introduction && { description: copy.introduction }),
           }),
           faqSchema(generalFaqs),
         ]}
       />
-      <Hero />
+      <Hero copy={copy} />
       <Introduction />
       <FeaturedProperties />
       <WhyChooseUs />

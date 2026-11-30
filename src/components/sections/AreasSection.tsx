@@ -1,12 +1,12 @@
+import { getContent } from "@/lib/cms/store";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Reveal } from "@/components/ui/motion-primitives";
-import { locations } from "@/data/locations";
-import { propertyTypePages } from "@/data/property-types";
 
 /** Internal-link hub: neighbourhood pages and property-type pages. */
-export function AreasSection() {
+export async function AreasSection() {
+  const { locations, propertyTypePages } = await getContent();
   return (
     <section className="bg-secondary/60 py-20 lg:py-28" aria-labelledby="areas-heading">
       <div className="container-site">

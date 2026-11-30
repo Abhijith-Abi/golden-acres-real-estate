@@ -15,7 +15,7 @@ export interface PropertyOption {
   title: string;
   plot: string;
   builtUp: string;
-  price: number;
+  price?: number;
   slug: string;
   isCurrent?: boolean;
 }
@@ -64,6 +64,7 @@ export interface Service {
   slug: string;
   title: string;
   shortTitle: string;
+  highlights?: string[];
   description: string;
   icon: string; // lucide icon key, mapped in components
   image: string;

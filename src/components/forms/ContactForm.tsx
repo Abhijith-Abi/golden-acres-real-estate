@@ -1,4 +1,5 @@
 "use client";
+import { useSettings } from "@/components/providers/SettingsProvider";
 
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -26,6 +27,7 @@ import { submitForm } from "@/lib/forms/submit";
 
 /** Contact form — RHF + Zod, honeypot spam trap, honest delivery. */
 export function ContactForm() {
+  const { contact } = useSettings();
   const [submitting, setSubmitting] = useState(false);
   const startedAt = useRef<number | null>(null);
 
@@ -53,7 +55,7 @@ export function ContactForm() {
       return;
     }
     setSubmitting(true);
-    const result = await submitForm(values, { kind: "contact" });
+    const result = await submitForm(values, { kind: "contact" }, contact.whatsapp.number);
     setSubmitting(false);
 
     if (result.status === "success") {

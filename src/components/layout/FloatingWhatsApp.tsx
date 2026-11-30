@@ -1,13 +1,15 @@
 "use client";
+import { useSettings } from "@/components/providers/SettingsProvider";
+
 
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { WhatsAppIcon } from "@/components/ui/icons";
-import { contact } from "@/config/contact";
 import { buildWhatsAppUrl, generalEnquiryMessage } from "@/lib/whatsapp";
 import { trackWhatsAppClick } from "@/lib/analytics";
 
 /** Floating WhatsApp button — appears after a short scroll, sits clear of the toaster. */
 export function FloatingWhatsApp() {
+  const { contact } = useSettings();
   const reduced = useReducedMotion();
   const { scrollY } = useScroll();
   const opacity = useTransform(scrollY, [80, 320], [0, 1]);

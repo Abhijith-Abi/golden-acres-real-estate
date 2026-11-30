@@ -61,51 +61,31 @@ src/
   types/                   domain types
 ```
 
-## 5. Content configuration (edit before launch)
+## 5. Firebase administration
 
-- **`src/config/brand.ts`** — name, tagline, description, service areas.
-- **`src/config/contact.ts`** — phones/WhatsApp/email/address. ⚠ The two phone
-  numbers were found in the brand's own Instagram caption but are marked
-  `verified: false`; confirm with the client, then set `verified: true`.
-- **`src/data/properties.ts`** — listings. All current entries are **sample
-  listings** (`sample: true`, `price: null` → "Price on request"). Replace with
-  verified listings, set `price` (UI shows price + enables price sorting), and
-  add `mapEmbedUrl`/`floorPlan` when verified.
-- **`src/data/projects.ts`** — sample projects, same convention.
-- **`src/data/testimonials.ts`** — empty on purpose (no published reviews). The
-  section renders **nothing** until verified entries are added — never fake.
-- **`src/data/imagery.ts`** — every image URL in one file (temporary Unsplash
-  stock). Swap to real photography here, or drop files in `/public` and use
-  local paths.
+Open `/admin` to manage page headings and introductions, properties, prices, photos, projects, services, locations, buying guides, FAQs, Instagram posts, testimonials, navigation and business details. The first authorized sign-in copies the original catalogue into missing Firestore sections. Subsequent sign-ins preserve all changes, including deliberately empty sections. An unconfigured checkout displays the bundled catalogue.
 
-## 6. Enquiry / lead integration
+### Connect a live project
 
-Fields: name, phone (+91), email, property type, preferred location, budget,
-message, consent — RHF + Zod, honeypot + fill-time bot checks.
+1. Use a Firebase project with email/password Authentication enabled and a default Firestore database in Native mode. For file uploads, provision a Firebase Storage bucket. Image URLs and existing local images work without a bucket.
+2. Set server environment variables in your deployment and in the ignored local `.env.local` file. Set `FIREBASE_PROJECT_ID` to the project ID, `FIREBASE_WEB_API_KEY` to the Firebase web app API key, and `FIREBASE_STORAGE_BUCKET` to the actual bucket name. Use Application Default Credentials with Firebase Auth, Firestore and Storage access, or set `FIREBASE_SERVICE_ACCOUNT_JSON` to the service account JSON in your secret manager. Keep the service credentials server-side. Set `NEXT_PUBLIC_SITE_URL` to the canonical public origin.
+3. Apply the rules to the selected project using `firebase deploy --only firestore:rules,storage --project PROJECT_ID`. Omit Storage when using image links only. The app verifies the admin claim on the server. Browser clients have no direct database or bucket access.
+4. Run `npm run admin:create -- owner@example.com` with the same project credentials. This creates a new account and generates a private password file in the workspace. Transfer the password to your password manager and remove the file afterwards. Existing accounts are never overwritten.
+5. Run the site on a Node.js Next.js server. Admin sessions last one hour. Use **Publish changes** to update the public website. Leaving the URL slug empty creates one from the title. Use whole rupees for verified prices or clear the price for **Price on request**. Public listing metadata, structured data and sitemap membership update on publication. Sample listings remain excluded from search.
 
-**Without a backend configured (default):** the site does *not* pretend to save
-anything. On submit it opens **WhatsApp with the full enquiry pre-filled**
-(and says so in the toast).
+### Run against local emulators
 
-**With a backend configured:**
+Start the Firebase emulators with `firebase emulators:start --project demo-golden-acres --only auth,firestore,storage --import=.firebase-emulator-data --export-on-exit=.firebase-emulator-data`. On the first run omit the import flag. The CLI requires a Java runtime. In a separate terminal set these variables before running `npm run dev` or `npm run admin:create -- admin@goldenacres.test`.
 
-1. `.env.local`:
-   ```
-   ENQUIRY_WEBHOOK_URL="https://your-endpoint/leads"
-   NEXT_PUBLIC_ENQUIRY_BACKEND_CONFIGURED="true"
-   # optional shared secret: ENQUIRY_WEBHOOK_TOKEN="..."
-   ```
-2. The browser POSTs to `/api/enquiries`; the server validates (same Zod
-   schema) and forwards this JSON to your webhook:
-   ```json
-   { "kind": "enquiry", "name": "…", "phone": "…", "email": "…",
-     "propertyType": "apartment", "location": "Anayara", "budget": "50l-1cr",
-     "message": "…", "receivedAt": "ISO-8601", "source": "golden-acres-website" }
-   ```
-   (`kind: "contact"` for the contact form; `"subject"` instead of the
-   property fields.)
-3. The webhook URL/token never reach the browser. Restart `npm run build && npm run start` after adding env vars.
-4. Optional: `NEXT_PUBLIC_SITE_URL` sets the canonical production URL for SEO.
+```sh
+export FIREBASE_PROJECT_ID=demo-golden-acres FIREBASE_WEB_API_KEY=demo-key
+export FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 FIRESTORE_EMULATOR_HOST=127.0.0.1:8080
+export FIREBASE_STORAGE_BUCKET=demo-golden-acres.firebasestorage.app FIREBASE_STORAGE_EMULATOR_HOST=127.0.0.1:9199
+```
+
+## 6. Enquiries
+
+Both public forms submit to `/api/enquiries`. With Firebase configured, validated enquiries appear in the private **Enquiries** inbox. Set `ENQUIRY_WEBHOOK_URL` and optionally `ENQUIRY_WEBHOOK_TOKEN` to also deliver leads to a CRM. When neither destination is configured, the form offers a prefilled WhatsApp handoff.
 
 ## 7. Animation architecture
 

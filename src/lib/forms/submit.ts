@@ -1,6 +1,6 @@
 import type { EnquiryPayload } from "@/lib/validations/enquiry";
 import type { ContactPayload } from "@/lib/validations/contact";
-import { contact } from "@/config/contact";
+
 
 export type SubmissionContext = {
   kind: "enquiry" | "contact";
@@ -24,29 +24,15 @@ type Result =
  */
 export async function submitForm(
   values: EnquiryPayload | ContactPayload,
-  context: SubmissionContext
+  context: SubmissionContext, number: string
 ): Promise<Result> {
-  const endpointConfigured =
-    typeof process !== "undefined" &&
-    // Client builds never contain the secret; this flag is inlined at build
-    // time as true/false only (NOT the URL itself).
-    process.env.NEXT_PUBLIC_ENQUIRY_BACKEND_CONFIGURED === "true";
-
-  if (!endpointConfigured) {
-    return {
-      status: "whatsapp",
-      message:
-        "Enquiry delivery isn't set up on this website yet — opening WhatsApp with your details instead.",
-      url: buildHandoffUrl(values, context),
-    };
-  }
-
   try {
     const res = await fetch("/api/enquiries", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...values, kind: context.kind }),
     });
+    if (res.status === 501) return { status: "whatsapp", message: "Continue your enquiry on WhatsApp.", url: buildHandoffUrl(values, context, number) };
     const data = (await res.json()) as { ok: boolean; message?: string };
     if (res.ok && data.ok) {
       return {
@@ -69,7 +55,7 @@ export async function submitForm(
 /** Builds the pre-filled WhatsApp fallback message from raw form values. */
 function buildHandoffUrl(
   values: EnquiryPayload | ContactPayload,
-  context: SubmissionContext
+  context: SubmissionContext, number: string
 ): string {
   const lines: string[] = ["Hello Golden Acres Real Estates,", ""];
 
@@ -100,5 +86,5 @@ function buildHandoffUrl(
   if (message) lines.push("", `Message: ${message}`);
 
   const text = lines.join("\n");
-  return `https://wa.me/${contact.whatsapp.number}?text=${encodeURIComponent(text)}`;
+  return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
 }

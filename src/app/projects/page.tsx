@@ -1,11 +1,12 @@
+import { getPageCopy, pageMetadata } from "@/lib/cms/pages";
+import { getContent } from "@/lib/cms/store";
 import Image from "next/image";
 import { MapPin } from "lucide-react";import { PageHero } from "@/components/layout/PageHero";
 import { Reveal, ImageReveal } from "@/components/ui/motion-primitives";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { EnquiryCTA } from "@/components/sections/EnquiryCTA";
-import { projects } from "@/data/projects";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { buildMetadata, coreKeywords } from "@/lib/seo";
+import { coreKeywords } from "@/lib/seo";
 import { breadcrumbSchema, webPageSchema } from "@/lib/schema";
 import { GoldLink } from "@/components/ui/buttons";
 import { projectImagery } from "@/data/imagery";
@@ -13,14 +14,18 @@ import { projectImagery } from "@/data/imagery";
 const projectsDescription =
   "Residences, plots and commercial spaces curated by Golden Acres Real Estates across Trivandrum's key neighbourhoods.";
 
-export const metadata = buildMetadata({
-  title: "Projects Portfolio",
-  description: projectsDescription,
-  path: "/projects",
-  keywords: ["real estate projects Trivandrum", ...coreKeywords.slice(0, 5)],
-});
+export async function generateMetadata() {
+  return pageMetadata({
+    title: "Projects Portfolio",
+    description: projectsDescription,
+    path: "/projects",
+    keywords: ["real estate projects Trivandrum", ...coreKeywords.slice(0, 5)],
+  });
+}
 
-export default function ProjectsPage() {
+export default async function ProjectsPage() {
+  const copy = await getPageCopy("/projects");
+  const { projects } = await getContent();
   return (
     <>
       <JsonLd
@@ -34,10 +39,13 @@ export default function ProjectsPage() {
             name: "Our Projects — Golden Acres Real Estates",
             description: projectsDescription,
             path: "/projects",
+            ...(copy?.heading && { name: copy.heading }),
+            ...(copy?.introduction && { description: copy.introduction }),
           }),
         ]}
       />
       <PageHero
+        copy={copy}
         breadcrumb="Our Projects"
         eyebrow="Selected work"
         title={

@@ -1,24 +1,30 @@
+import { getPageCopy, pageMetadata } from "@/lib/cms/pages";
+import { getSettings } from "@/lib/cms/store";
+import { getContent } from "@/lib/cms/store";
 import { PageHero } from "@/components/layout/PageHero";
 import { PropertiesExplorer } from "@/components/property/PropertiesExplorer";
-import { properties } from "@/data/properties";
 import { propertyImagery } from "@/data/imagery";
-import { brand } from "@/config/brand";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { buildMetadata, coreKeywords } from "@/lib/seo";
+import { coreKeywords } from "@/lib/seo";
 import { breadcrumbSchema, webPageSchema } from "@/lib/schema";
 import { absoluteUrl } from "@/lib/seo";
 
 const propertiesDescription =
   "Browse houses, villas, flats, land, plots and commercial property for sale in Trivandrum (Thiruvananthapuram) with Golden Acres Real Estates.";
 
-export const metadata = buildMetadata({
-  title: "Properties for Sale in Trivandrum",
-  description: propertiesDescription,
-  path: "/properties",
-  keywords: coreKeywords,
-});
+export async function generateMetadata() {
+  return pageMetadata({
+    title: "Properties for Sale in Trivandrum",
+    description: propertiesDescription,
+    path: "/properties",
+    keywords: coreKeywords,
+  });
+}
 
-export default function PropertiesPage() {
+export default async function PropertiesPage() {
+  const copy = await getPageCopy("/properties");
+  const { brand } = await getSettings();
+  const { properties } = await getContent();
   return (
     <>
       <JsonLd
@@ -33,7 +39,9 @@ export default function PropertiesPage() {
               name: "Properties for sale in Trivandrum",
               description: propertiesDescription,
               path: "/properties",
-            }),
+            ...(copy?.heading && { name: copy.heading }),
+            ...(copy?.introduction && { description: copy.introduction }),
+          }),
             mainEntity: {
               "@type": "ItemList",
               itemListElement: properties.map((p, i) => ({
@@ -47,6 +55,7 @@ export default function PropertiesPage() {
         ]}
       />
       <PageHero
+        copy={copy}
         breadcrumb="Properties"
         eyebrow="The portfolio"
         title={

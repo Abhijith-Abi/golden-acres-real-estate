@@ -1,30 +1,32 @@
-import { Phone, Mail, Clock } from "lucide-react";
+import { getPageCopy, pageMetadata } from "@/lib/cms/pages";
+import { getSettings } from "@/lib/cms/store";
+import { Phone, Mail } from "lucide-react";
 import { PageHero } from "@/components/layout/PageHero";
 import { Reveal } from "@/components/ui/motion-primitives";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { WhatsAppIcon, InstagramIcon } from "@/components/ui/icons";
-import { contact } from "@/config/contact";
-import { social } from "@/config/social";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { buildMetadata, coreKeywords } from "@/lib/seo";
+import { coreKeywords } from "@/lib/seo";
 import { breadcrumbSchema, webPageSchema } from "@/lib/schema";
 
-import { brand } from "@/config/brand";
 import { buildWhatsAppUrl, generalEnquiryMessage } from "@/lib/whatsapp";
-import { imagery } from "@/data/imagery";
 import Image from "next/image";
 
 const contactDescription =
   "Contact Golden Acres Real Estates in Trivandrum. Call +91 92922 90826 or WhatsApp for plots, villas, flats, and commercial property advisory in Kerala.";
 
-export const metadata = buildMetadata({
-  title: "Contact Us",
-  description: contactDescription,
-  path: "/contact",
-  keywords: ["contact real estate agent Trivandrum", "property enquiry Trivandrum", ...coreKeywords.slice(0, 5)],
-});
+export async function generateMetadata() {
+  return pageMetadata({
+    title: "Contact Us",
+    description: contactDescription,
+    path: "/contact",
+    keywords: ["contact real estate agent Trivandrum", "property enquiry Trivandrum", ...coreKeywords.slice(0, 5)],
+  });
+}
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const copy = await getPageCopy("/contact");
+  const { contact, social, brand, imagery } = await getSettings();
   const channels = [
     ...(contact.phone.display
       ? [
@@ -77,10 +79,13 @@ export default function ContactPage() {
             name: `Contact ${brand.legalName}`,
             description: contactDescription,
             path: "/contact",
+            ...(copy?.heading && { name: copy.heading }),
+            ...(copy?.introduction && { description: copy.introduction }),
           }),
         ]}
       />
       <PageHero
+        copy={copy}
         breadcrumb="Contact"
         eyebrow="Get in touch"
         title={

@@ -1,11 +1,11 @@
 "use client";
+import { useSettings } from "@/components/providers/SettingsProvider";
+
 
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { MapPin } from "lucide-react";
-import { imagery } from "@/data/imagery";
-import { brand } from "@/config/brand";
 import {
   staggerContainer,
   maskLineVariant,
@@ -20,7 +20,8 @@ import {
  *  - Multi-tier luxury vignette overlay ensuring crisp typography contrast over illuminated villa architecture.
  *  - 100% accessible with full reduced-motion support.
  */
-export function Hero() {
+export function Hero({ copy }: { copy?: { heading?: string; introduction?: string } }) {
+  const { imagery, brand } = useSettings();
   const reduced = useReducedMotion();
 
   return (
@@ -74,7 +75,7 @@ export function Hero() {
 
         {/* Majestic Serif Headline with masked line entrance */}
         <h1 className="mt-5 max-w-4xl font-serif text-[11.5vw] font-light leading-[1.04] tracking-[-0.015em] text-ivory sm:text-7xl sm:leading-[1.02] lg:text-[5.5rem]">
-          <span className="block overflow-hidden pb-[0.1em]">
+          {copy?.heading || <><span className="block overflow-hidden pb-[0.1em]">
             <motion.span
               variants={maskLineVariant}
               className="block will-change-transform"
@@ -93,6 +94,7 @@ export function Hero() {
               </em>
             </motion.span>
           </span>
+          </>}
         </h1>
 
         {/* Subtitle description */}
@@ -100,9 +102,7 @@ export function Hero() {
           variants={fadeUpVariant}
           className="mt-6 max-w-xl text-[15px] leading-relaxed text-ivory/80 sm:text-[16.5px]"
         >
-          Residential and commercial property consultancy in Trivandrum —
-          honest guidance from the Kazhakootam corridor to the city centre,
-          for families and investors alike.
+          {copy?.introduction || "Residential and commercial property consultancy in Trivandrum — honest guidance from the Kazhakootam corridor to the city centre, for families and investors alike."}
         </motion.p>
 
         {/* Luxury CTA Actions */}

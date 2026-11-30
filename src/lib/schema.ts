@@ -1,7 +1,4 @@
-import { brand } from "@/config/brand";
-import { contact } from "@/config/contact";
-import { social } from "@/config/social";
-import { services } from "@/data/services";
+import type { Service } from "@/types";
 import { absoluteUrl } from "@/lib/seo";
 
 /** Stable @id values so every page's structured data points at the same entities. */
@@ -29,10 +26,11 @@ export function jsonLdString(data: unknown): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");
 }
 
-const telephones = [contact.phone.tel, contact.phoneAlt.tel].filter(Boolean);
+
 
 /** Site-wide graph: the business (RealEstateAgent) and the WebSite. */
-export function siteGraph() {
+export function siteGraph(services: Service[], { brand, contact, social }: Awaited<ReturnType<typeof import("./cms/store").getSettings>>) {
+  const telephones = [contact.phone.tel, contact.phoneAlt.tel].filter(Boolean);
   const address: Record<string, string> = {
     "@type": "PostalAddress",
     addressLocality: "Thiruvananthapuram",

@@ -7,6 +7,7 @@ const DEFAULT_PAGE_HERO_BG =
   "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=2000&auto=format&fit=crop";
 
 interface PageHeroProps {
+  copy?: { heading?: string; introduction?: string };
   eyebrow: string;
   title: React.ReactNode;
   lede?: string;
@@ -22,6 +23,7 @@ interface PageHeroProps {
  * dark vignette overlays, subtle grid texture, and high-legibility typography.
  */
 export function PageHero({
+  copy,
   eyebrow,
   title,
   lede,
@@ -97,14 +99,14 @@ export function PageHero({
 
         <Reveal delay={0.08}>
           <h1 className="mt-4 max-w-3xl text-balance font-serif text-4xl font-light leading-[1.08] tracking-[-0.01em] sm:text-5xl lg:text-6xl text-ivory">
-            {title}
+            {copy?.heading || title}
           </h1>
         </Reveal>
 
-        {lede && (
+        {(copy?.introduction || lede) && (
           <Reveal delay={0.16}>
             <p className="mt-6 max-w-xl text-base leading-relaxed text-ivory/75 sm:text-[17px]">
-              {lede}
+              {copy?.introduction || lede}
             </p>
           </Reveal>
         )}

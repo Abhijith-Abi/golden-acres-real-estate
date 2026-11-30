@@ -38,7 +38,7 @@ export function PropertyGallery({ property }: { property: Property }) {
   const [thumbsSwiper, setThumbsSwiper] = useState<SwiperType | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
-  const [fitMode, setFitMode] = useState<"contain" | "cover">("contain");
+  const [fitMode, setFitMode] = useState<"contain" | "cover">("cover");
   const mainRef = useRef<SwiperType | null>(null);
 
   // Keyboard navigation for full screen lightbox
@@ -123,9 +123,12 @@ export function PropertyGallery({ property }: { property: Property }) {
                 <div className="absolute inset-0 bg-charcoal/50" />
               </div>
 
-              {/* Foreground image with crisp full view */}
+              {/* Foreground image */}
               <div
-                className="relative flex h-full w-full cursor-zoom-in items-center justify-center p-2 sm:p-4"
+                className={cn(
+                  "relative flex h-full w-full cursor-zoom-in items-center justify-center",
+                  fitMode === "contain" && "p-2 sm:p-4"
+                )}
                 onClick={() => setLightboxOpen(true)}
               >
                 <Image
@@ -136,8 +139,8 @@ export function PropertyGallery({ property }: { property: Property }) {
                   quality={95}
                   sizes="(min-width: 1024px) 66vw, 100vw"
                   className={cn(
-                    "transition-all duration-300 drop-shadow-2xl",
-                    fitMode === "contain" ? "object-contain" : "object-cover"
+                    "transition-all duration-300",
+                    fitMode === "contain" ? "object-contain drop-shadow-2xl" : "object-cover"
                   )}
                 />
               </div>
@@ -155,9 +158,9 @@ export function PropertyGallery({ property }: { property: Property }) {
               setFitMode((prev) => (prev === "contain" ? "cover" : "contain"));
             }}
             className="flex items-center gap-1.5 rounded-full bg-charcoal/80 px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.12em] text-ivory/90 backdrop-blur-md transition-colors hover:bg-gold hover:text-charcoal shadow-md"
-            title={fitMode === "contain" ? "Switch to Fill Frame" : "Switch to Full Photo (Uncropped)"}
+            title={fitMode === "cover" ? "Switch to Full Photo (Uncropped)" : "Switch to Fill Frame"}
           >
-            {fitMode === "contain" ? "Full View" : "Fill Frame"}
+            {fitMode === "cover" ? "Fit to View" : "Fill Frame"}
           </button>
 
           {/* Full Screen Lightbox button */}

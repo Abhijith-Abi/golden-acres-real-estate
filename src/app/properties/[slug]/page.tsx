@@ -20,7 +20,7 @@ import { locations } from "@/data/locations";
 import { propertyTypePages } from "@/data/property-types";
 import { contact } from "@/config/contact";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice, cn } from "@/lib/utils";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { buildMetadata } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/seo";
@@ -341,6 +341,82 @@ export default async function PropertyDetailsPage({
                 <span aria-hidden>↓</span>
               </a>
             </div>
+
+            {/* Available Project Configurations / Options */}
+            {property.availableOptions && property.availableOptions.length > 0 && (
+              <div className="mt-8 rounded-xl border border-gold/30 bg-secondary/30 p-6 sm:p-7 shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="eyebrow text-gold-deep">Project Configurations</p>
+                    <h2 className="mt-1 font-serif text-xl font-light text-charcoal sm:text-2xl">
+                      Available Villa Options
+                    </h2>
+                  </div>
+                  <span className="rounded-full bg-gold/15 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-gold-deep border border-gold/25">
+                    {property.availableOptions.length} Units Available
+                  </span>
+                </div>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  Choose between two configurations available within the same residential enclave at Chanthavila:
+                </p>
+
+                <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                  {property.availableOptions.map((opt, i) => (
+                    <div
+                      key={i}
+                      className={cn(
+                        "relative flex flex-col justify-between rounded-xl border p-5 transition-all",
+                        opt.isCurrent
+                          ? "border-gold bg-card shadow-md ring-2 ring-gold/40"
+                          : "border-charcoal/15 bg-white/80 hover:border-gold hover:shadow-sm"
+                      )}
+                    >
+                      {opt.isCurrent && (
+                        <span className="absolute -top-3 right-4 rounded-full bg-charcoal px-3 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-gold-soft border border-gold/30">
+                          Current Selection
+                        </span>
+                      )}
+                      <div>
+                        <h3 className="font-serif text-lg font-light text-charcoal">
+                          {opt.title}
+                        </h3>
+                        <div className="mt-3 space-y-1.5 text-xs text-muted-foreground">
+                          <p className="flex justify-between">
+                            <span>Plot Extent:</span>
+                            <strong className="text-charcoal font-medium">{opt.plot}</strong>
+                          </p>
+                          <p className="flex justify-between">
+                            <span>Built-up Area:</span>
+                            <strong className="text-charcoal font-medium">{opt.builtUp}</strong>
+                          </p>
+                          <p className="flex justify-between">
+                            <span>Asking Price:</span>
+                            <strong className="text-gold-deep font-semibold text-sm">
+                              {formatPrice(opt.price)} (Negotiable)
+                            </strong>
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="mt-5 pt-3 border-t border-charcoal/10">
+                        {opt.isCurrent ? (
+                          <span className="block text-center text-xs font-semibold uppercase tracking-wider text-gold-deep">
+                            ✓ Currently Viewing
+                          </span>
+                        ) : (
+                          <Link
+                            href={`/properties/${opt.slug}`}
+                            className="flex h-10 w-full items-center justify-center rounded-lg bg-charcoal text-xs font-medium uppercase tracking-wider text-ivory transition-colors hover:bg-gold hover:text-charcoal"
+                          >
+                            View This Option →
+                          </Link>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Description */}
             <div className="mt-12">

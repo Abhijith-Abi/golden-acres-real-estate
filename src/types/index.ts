@@ -11,6 +11,15 @@ export interface PropertySpec {
   value: string;
 }
 
+export interface PropertyOption {
+  title: string;
+  plot: string;
+  builtUp: string;
+  price: number;
+  slug: string;
+  isCurrent?: boolean;
+}
+
 export interface Property {
   slug: string;
   title: string;
@@ -42,6 +51,8 @@ export interface Property {
   amenities: string[];
   /** Optional floor-plan image URL */
   floorPlan?: string;
+  /** Alternative plot / built-up options for multi-unit projects */
+  availableOptions?: PropertyOption[];
   /** Only set after client verification; map embed is hidden otherwise. */
   mapEmbedUrl?: string;
   featured: boolean;

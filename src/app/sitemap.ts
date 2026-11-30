@@ -9,7 +9,7 @@ import { absoluteUrl } from "@/lib/seo";
  * is deliberate: stamping `new Date()` on every build tells crawlers every
  * page changed every time, and they learn to ignore the signal.
  */
-const CONTENT_UPDATED = new Date("2026-11-17");
+const CONTENT_UPDATED = new Date("2026-11-30");
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const entry = (
@@ -38,6 +38,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // Sample listings are noindex, so keep them out of the sitemap too.
     ...properties
       .filter((p) => !p.sample)
-      .map((p) => entry(`/properties/${p.slug}`, 0.8, "weekly")),
+      .map((p) => entry(`/properties/${p.slug}`, 0.9, "daily")),
   ];
 }

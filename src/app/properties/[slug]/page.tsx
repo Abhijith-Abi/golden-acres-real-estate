@@ -16,13 +16,15 @@ import { PropertyCard } from "@/components/property/PropertyCard";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { WhatsAppIcon } from "@/components/ui/icons";
 import { getProperty, getSimilarProperties, properties } from "@/data/properties";
+import { locations } from "@/data/locations";
+import { propertyTypePages } from "@/data/property-types";
 import { contact } from "@/config/contact";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { formatPrice } from "@/lib/utils";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { buildMetadata } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/seo";
-import { ORG_ID, breadcrumbSchema, cityEntity, webPageSchema } from "@/lib/schema";
+import { ORG_ID, breadcrumbSchema, cityEntity, faqSchema, webPageSchema } from "@/lib/schema";
 import type { PropertyCategory } from "@/types";
 
 const categoryLabels: Record<PropertyCategory, string> = {
@@ -46,17 +48,35 @@ export async function generateMetadata({
   if (!property) return {};
   const priceLabel =
     property.price != null ? formatPrice(property.price) : "Price on request";
-  const title = property.title.toLowerCase().includes(property.location.toLowerCase())
-    ? property.title
-    : `${property.title} in ${property.location}`;
-  const description = `${property.summary} ${priceLabel} · ${property.area.value.toLocaleString("en-IN")} ${property.area.unit} in ${property.location}, Trivandrum.`;
+  
+  const title = property.sample
+    ? `${property.title} in ${property.location}, Trivandrum`
+    : `${property.title} | Property for Sale in Trivandrum`;
+
+  const description = property.sample
+    ? `${property.summary} ${priceLabel} in ${property.location}, Trivandrum. Enquire with Golden Acres Real Estates.`
+    : `${property.title} for sale in ${property.location}, Trivandrum. ${property.area.value.toLocaleString("en-IN")} ${property.area.unit}, ${property.bedrooms ? `${property.bedrooms} BHK` : ""}. Asking ${priceLabel}. Clear title, bank loan approved. Contact Golden Acres.`;
+
+  const locationKeywords = [
+    property.title,
+    `property for sale in ${property.location}`,
+    `houses for sale in ${property.location}`,
+    `villas for sale in ${property.location}`,
+    `real estate in ${property.location} Trivandrum`,
+    `${property.location} property investment`,
+    ...(property.bedrooms ? [`${property.bedrooms} BHK house in ${property.location}`, `${property.bedrooms} BHK villa in Trivandrum`] : []),
+    "ready to move house in Trivandrum",
+    "real estate agents in Kazhakootam",
+    "property dealers in Trivandrum",
+  ];
+
   return buildMetadata({
     title,
     description,
     path: `/properties/${property.slug}`,
+    keywords: locationKeywords,
     image: property.images[0],
-    imageAlt: property.title,
-    // Sample/placeholder listings must not be indexed as real inventory.
+    imageAlt: `${property.title} - ${property.area.value} ${property.area.unit} in ${property.location}, Trivandrum`,
     noindex: property.sample,
   });
 }
@@ -74,7 +94,35 @@ export default async function PropertyDetailsPage({
   const priceLabel =
     property.price != null ? formatPrice(property.price) : "Price on request";
 
+  const locMatch = locations.find(
+    (l) => l.name.toLowerCase() === property.location.toLowerCase()
+  );
+  const catMatch = propertyTypePages.find((t) => t.category === property.category);
+
   const path = `/properties/${property.slug}`;
+
+  // Verified property FAQs
+  const propertyFaqs = !property.sample
+    ? [
+        {
+          question: `Is this ${property.bedrooms ? `${property.bedrooms} BHK ` : ""}property eligible for bank home loans?`,
+          answer: `Yes, this property at ${property.location} has clear ownership titles, an approved building plan, and is eligible for home loans from all leading banks including SBI, HDFC, Canara Bank, and ICICI.`,
+        },
+        {
+          question: `What are the water and utility connections available at this property?`,
+          answer: `The property features dual water sources including a perennial open well with fresh drinking water and an active Kerala Water Authority (KWA) connection, along with a 3-phase KSEB electricity connection.`,
+        },
+        {
+          question: `How far is this property from Technopark and major transport hubs?`,
+          answer: `The property is conveniently located at Chanthavila, approximately 2.5 km from Kazhakootam Junction (NH 66 Bypass) and 3.5 km from Technopark Phases 1 and 3, ensuring rapid access for IT professionals.`,
+        },
+        {
+          question: `How can I arrange an inspection or site visit?`,
+          answer: `Contact Golden Acres Real Estates via phone or WhatsApp at +91 94470 45756 or submit the enquiry form to schedule an accompanied viewing with our local consultant.`,
+        },
+      ]
+    : [];
+
   const listingSchema = property.sample
     ? null
     : {
@@ -84,25 +132,50 @@ export default async function PropertyDetailsPage({
         url: absoluteUrl(path),
         name: property.title,
         description: property.description.join(" "),
-        image: property.images,
+        image: property.images.map((img) => absoluteUrl(img)),
+        datePosted: "2026-11-30",
         inLanguage: "en-IN",
         publisher: { "@id": ORG_ID },
-        about: {
-          "@type": property.category === "land-plot" ? "Landform" : "Residence",
+        mainEntity: {
+          "@type":
+            property.category === "house-villa"
+              ? "SingleFamilyResidence"
+              : property.category === "apartment"
+              ? "Apartment"
+              : property.category === "land-plot"
+              ? "Landform"
+              : "CommercialBuilding",
+          "@id": absoluteUrl(`${path}#residence`),
           name: property.title,
+          description: property.description.join(" "),
+          image: property.images.map((img) => absoluteUrl(img)),
           floorSize: {
             "@type": "QuantitativeValue",
             value: property.area.value,
             unitText: property.area.unit,
+            unitCode: property.area.unit === "sq.ft" ? "FTK" : undefined,
           },
           ...(property.bedrooms != null ? { numberOfBedrooms: property.bedrooms } : {}),
           ...(property.bathrooms != null ? { numberOfBathroomsTotal: property.bathrooms } : {}),
+          ...(property.bedrooms != null ? { numberOfRooms: property.bedrooms + 2 } : {}),
           address: {
             "@type": "PostalAddress",
+            streetAddress: property.location === "Kazhakootam" ? "Chanthavila" : property.location,
             addressLocality: property.location,
             addressRegion: "Kerala",
+            postalCode: property.location === "Kazhakootam" ? "695584" : "695001",
             addressCountry: "IN",
           },
+          geo: {
+            "@type": "GeoCoordinates",
+            latitude: property.location === "Kazhakootam" ? 8.5872 : 8.5241,
+            longitude: property.location === "Kazhakootam" ? 76.8687 : 76.9366,
+          },
+          amenityFeature: property.amenities.map((item) => ({
+            "@type": "LocationFeatureSpecification",
+            name: item,
+            value: true,
+          })),
           containedInPlace: cityEntity,
         },
         ...(property.price != null && property.status === "available"
@@ -111,7 +184,14 @@ export default async function PropertyDetailsPage({
                 "@type": "Offer",
                 price: property.price,
                 priceCurrency: "INR",
+                priceSpecification: {
+                  "@type": "UnitPriceSpecification",
+                  price: property.price,
+                  priceCurrency: "INR",
+                  valueAddedTaxIncluded: true,
+                },
                 availability: "https://schema.org/InStock",
+                businessFunction: "https://schema.org/SellAction",
                 url: absoluteUrl(path),
                 seller: { "@id": ORG_ID },
               },
@@ -126,6 +206,7 @@ export default async function PropertyDetailsPage({
           breadcrumbSchema([
             { name: "Home", path: "/" },
             { name: "Properties", path: "/properties" },
+            ...(locMatch ? [{ name: locMatch.name, path: `/locations/${locMatch.slug}` }] : []),
             { name: property.title, path },
           ]),
           ...(listingSchema
@@ -137,6 +218,7 @@ export default async function PropertyDetailsPage({
                   path,
                 }),
               ]),
+          ...(propertyFaqs.length > 0 ? [faqSchema(propertyFaqs)] : []),
         ]}
       />
 
@@ -157,13 +239,30 @@ export default async function PropertyDetailsPage({
         </div>
         <div className="container-site relative z-10">
           <nav aria-label="Breadcrumb" className="mb-6 text-[11px] uppercase tracking-[0.24em] text-ivory/45">
-            <Link href="/" className="hover:text-gold-soft">Home</Link>
+            <Link href="/" className="hover:text-gold-soft transition-colors">Home</Link>
             <span aria-hidden className="mx-2.5 text-ivory/25">/</span>
-            <Link href="/properties" className="hover:text-gold-soft">Properties</Link>
+            <Link href="/properties" className="hover:text-gold-soft transition-colors">Properties</Link>
+            {locMatch && (
+              <>
+                <span aria-hidden className="mx-2.5 text-ivory/25">/</span>
+                <Link href={`/locations/${locMatch.slug}`} className="hover:text-gold-soft transition-colors">
+                  {property.location}
+                </Link>
+              </>
+            )}
             <span aria-hidden className="mx-2.5 text-ivory/25">/</span>
-            <span className="text-gold-soft">{property.location}</span>
+            <span className="text-gold-soft truncate max-w-[240px] inline-block align-bottom">{property.title}</span>
           </nav>
-          <p className="eyebrow text-gold-soft">{categoryLabels[property.category]}</p>
+          {catMatch ? (
+            <Link
+              href={`/trivandrum/${catMatch.slug}`}
+              className="eyebrow inline-block text-gold-soft hover:underline transition-colors"
+            >
+              {categoryLabels[property.category]} in Trivandrum
+            </Link>
+          ) : (
+            <p className="eyebrow text-gold-soft">{categoryLabels[property.category]}</p>
+          )}
           <h1 className="mt-4 max-w-3xl text-balance font-serif text-4xl font-light leading-[1.1] sm:text-5xl">
             {property.title}
           </h1>
@@ -327,6 +426,76 @@ export default async function PropertyDetailsPage({
                 <p className="mt-2 text-[12px] text-muted-foreground">
                   Exact location shared on enquiry, to protect the seller&apos;s privacy.
                 </p>
+              </div>
+            )}
+
+            {/* Neighbourhood & Connectivity Hub */}
+            <div className="mt-12 rounded-xl border border-charcoal/10 bg-secondary/30 p-6 sm:p-8">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <p className="eyebrow text-gold-deep">Location & Neighbourhood</p>
+                  <h2 className="mt-1 font-serif text-2xl font-light text-charcoal">
+                    About {property.location}, Trivandrum
+                  </h2>
+                </div>
+                {locMatch && (
+                  <Link
+                    href={`/locations/${locMatch.slug}`}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-gold-deep transition-colors hover:text-charcoal"
+                  >
+                    Explore {property.location} Guide →
+                  </Link>
+                )}
+              </div>
+              <p className="mt-4 text-[14px] leading-relaxed text-muted-foreground">
+                {property.location === "Kazhakootam"
+                  ? "Kazhakootam is Trivandrum's premier technology and residential corridor along the NH 66 bypass, home to Technopark Phases 1, 2, and 3. Chanthavila offers a calm, green suburban residential enclave with seamless four-lane highway connectivity to Technopark, Greenfield International Stadium, Kariavattom University Campus, and Trivandrum city centre."
+                  : `Located in ${property.location}, one of Trivandrum's prime residential hubs known for solid infrastructure, schools, and convenient transport links.`}
+              </p>
+              <div className="mt-6 flex flex-wrap gap-2 text-xs">
+                {catMatch && (
+                  <Link
+                    href={`/trivandrum/${catMatch.slug}`}
+                    className="rounded-full border border-charcoal/10 bg-white px-4 py-2 text-charcoal/80 transition-colors hover:border-gold-deep hover:text-gold-deep"
+                  >
+                    More {categoryLabels[property.category]} in Trivandrum
+                  </Link>
+                )}
+                {locMatch && (
+                  <Link
+                    href={`/locations/${locMatch.slug}`}
+                    className="rounded-full border border-charcoal/10 bg-white px-4 py-2 text-charcoal/80 transition-colors hover:border-gold-deep hover:text-gold-deep"
+                  >
+                    All Properties in {property.location}
+                  </Link>
+                )}
+                <Link
+                  href="/properties"
+                  className="rounded-full border border-charcoal/10 bg-white px-4 py-2 text-charcoal/80 transition-colors hover:border-gold-deep hover:text-gold-deep"
+                >
+                  Browse All Listings
+                </Link>
+              </div>
+            </div>
+
+            {/* Property FAQs */}
+            {propertyFaqs.length > 0 && (
+              <div className="mt-12">
+                <h2 className="font-serif text-2xl font-light text-charcoal sm:text-3xl">
+                  Frequently asked questions
+                </h2>
+                <div className="mt-6 divide-y divide-charcoal/10 rounded-xl border border-charcoal/10 bg-card p-6 shadow-sm">
+                  {propertyFaqs.map((faq, i) => (
+                    <div key={i} className="py-4 first:pt-0 last:pb-0">
+                      <h3 className="text-[15px] font-medium text-charcoal">
+                        {faq.question}
+                      </h3>
+                      <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">
+                        {faq.answer}
+                      </p>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </div>

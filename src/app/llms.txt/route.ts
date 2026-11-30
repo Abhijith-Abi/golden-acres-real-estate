@@ -3,8 +3,10 @@ import { contact } from "@/config/contact";
 import { social } from "@/config/social";
 import { locations } from "@/data/locations";
 import { propertyTypePages } from "@/data/property-types";
+import { properties } from "@/data/properties";
 import { services } from "@/data/services";
 import { absoluteUrl } from "@/lib/seo";
+import { formatPrice } from "@/lib/utils";
 
 /**
  * /llms.txt — a plain-text summary for AI assistants and answer engines
@@ -14,6 +16,8 @@ import { absoluteUrl } from "@/lib/seo";
 export const dynamic = "force-static";
 
 export function GET() {
+  const verifiedListings = properties.filter((p) => !p.sample);
+
   const lines = [
     `# ${brand.legalName}`,
     "",
@@ -29,6 +33,12 @@ export function GET() {
     `- Focus: ${brand.focus.join(", ")}`,
     `- Phone / WhatsApp: ${contact.phone.display}${contact.phoneAlt.display ? `, ${contact.phoneAlt.display}` : ""}`,
     `- Instagram: ${social.instagram}`,
+    "",
+    "## Verified Available Properties",
+    ...verifiedListings.map(
+      (p) =>
+        `- [${p.title}](${absoluteUrl(`/properties/${p.slug}`)}): ${p.summary} Price: ${p.price ? formatPrice(p.price) : "Price on request"}. Specifications: ${p.area.value} ${p.area.unit}, ${p.bedrooms ? `${p.bedrooms} BHK` : ""}, location: ${p.location}, Trivandrum.`
+    ),
     "",
     "## Main pages",
     `- [Home](${absoluteUrl("/")}): overview of Golden Acres Real Estates`,

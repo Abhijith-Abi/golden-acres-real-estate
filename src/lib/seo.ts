@@ -93,6 +93,16 @@ export function buildMetadata({
   const canonicalUrl = absoluteUrl(path);
   const socialDescription = ogDescription ?? formatSocialDescription(description);
 
+  const imageExt = image.split(".").pop()?.toLowerCase() ?? "";
+  const imageType =
+    imageExt === "jpg" || imageExt === "jpeg"
+      ? "image/jpeg"
+      : imageExt === "webp"
+      ? "image/webp"
+      : imageExt === "svg"
+      ? "image/svg+xml"
+      : "image/png";
+
   // Combine page-specific keywords with core brand keywords
   const allKeywords = Array.from(
     new Set([...(keywords ?? []), ...coreKeywords])
@@ -127,7 +137,7 @@ export function buildMetadata({
           secureUrl: fullImageUrl,
           width: 1200,
           height: 630,
-          type: "image/png",
+          type: imageType,
           alt: imageAlt,
         },
       ],

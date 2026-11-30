@@ -11,6 +11,16 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Property } from "@/types";
 import { cn } from "@/lib/utils";
 
+function getImageAlt(src: string, propertyTitle: string, index: number, total: number) {
+  const filename = src.split("/").pop()?.replace(/\.[^/.]+$/, "") ?? "";
+  const cleaned = filename.replace(/^\d+[-_]?/, "").replace(/[-_]/g, " ").trim();
+  if (cleaned && cleaned.length > 2) {
+    const formatted = cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+    return `${propertyTitle} — ${formatted} (${index + 1} of ${total})`;
+  }
+  return `${propertyTitle} — image ${index + 1} of ${total}`;
+}
+
 /**
  * Property gallery — main Swiper with synced thumbnail rail.
  * Fully keyboard accessible, no autoplay.
@@ -43,7 +53,7 @@ export function PropertyGallery({ property }: { property: Property }) {
               <div className="relative h-full w-full">
                 <Image
                   src={src}
-                  alt={`${property.title} — image ${i + 1} of ${property.images.length}`}
+                  alt={getImageAlt(src, property.title, i, property.images.length)}
                   fill
                   priority={i === 0}
                   sizes="(min-width: 1024px) 66vw, 100vw"
@@ -97,7 +107,7 @@ export function PropertyGallery({ property }: { property: Property }) {
           <SwiperSlide key={src + i} className="!w-auto">
             <button
               type="button"
-              aria-label={`View image ${i + 1}`}
+              aria-label={`View ${getImageAlt(src, property.title, i, property.images.length)}`}
               className={cn(
                 "relative block aspect-[4/3] w-20 cursor-pointer overflow-hidden border-2 transition-opacity sm:w-24",
                 i === activeIndex
@@ -106,7 +116,13 @@ export function PropertyGallery({ property }: { property: Property }) {
               )}
               onClick={() => mainRef.current?.slideTo(i)}
             >
-              <Image src={src} alt="" fill sizes="96px" className="object-cover" />
+              <Image
+                src={src}
+                alt={getImageAlt(src, property.title, i, property.images.length)}
+                fill
+                sizes="96px"
+                className="object-cover"
+              />
             </button>
           </SwiperSlide>
         ))}

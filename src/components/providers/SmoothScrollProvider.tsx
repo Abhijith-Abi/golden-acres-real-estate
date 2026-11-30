@@ -20,9 +20,12 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
  */
 export function SmoothScrollProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const staffWorkspace = pathname === "/staff" || pathname.startsWith("/staff/");
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
+    // Staff dialogs and drawers rely on native scrolling and Radix scroll locks.
+    if (staffWorkspace) return;
     gsap.registerPlugin(ScrollTrigger);
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -87,9 +90,10 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, []);
+  }, [staffWorkspace]);
 
   useEffect(() => {
+    if (staffWorkspace) return;
     // On every navigation: snap to top immediately, then re-measure the new page's triggers.
     const lenis = lenisRef.current;
     if (lenis) {
@@ -114,7 +118,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       cancelAnimationFrame(rafId);
       if (timeoutId) clearTimeout(timeoutId);
     };
-  }, [pathname]);
+  }, [pathname, staffWorkspace]);
 
   return <>{children}</>;
 }

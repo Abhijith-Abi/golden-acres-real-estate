@@ -366,6 +366,7 @@
   width: 265px;
   max-width: 85vw;
   overflow: auto;
+  overscroll-behavior: contain;
   gap: 0;
 }
 .studio-inbox h1 {

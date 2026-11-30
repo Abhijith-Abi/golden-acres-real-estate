@@ -171,7 +171,7 @@ export function Workspace({
         }}
         submit={submit}
         requestClose={requestClose}
-        restoreFocus={() => opener.current?.focus()}
+        restoreFocus={() => opener.current?.focus({ preventScroll: true })}
       />
       <ConfirmDialog
         open={remove !== null}

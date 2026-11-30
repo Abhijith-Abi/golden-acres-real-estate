@@ -99,7 +99,7 @@ export function EditorDialog({
         </DialogHeader>
         {draft && (
           <form onSubmit={submit}>
-            <div className="studio-editor-scroll" data-lenis-prevent>
+            <div className="studio-editor-scroll">
               <fieldset disabled={busy}>
                 <UploadActivity.Provider value={setUploading}>
                   {groups.map((group) => (

@@ -122,7 +122,7 @@ export function AdminShell({
   );
   return (
     <div className="studio-shell">
-      <aside className="studio-rail" data-lenis-prevent>
+      <aside className="studio-rail">
         {nav}
       </aside>
       <div className="studio-main">
@@ -140,7 +140,6 @@ export function AdminShell({
                 </Button>
               </SheetTrigger>
               <SheetContent
-                data-lenis-prevent
                 side="left"
                 className="studio-drawer"
                 aria-describedby={undefined}

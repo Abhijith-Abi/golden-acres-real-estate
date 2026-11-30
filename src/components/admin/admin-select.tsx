@@ -46,7 +46,6 @@ export function AdminSelect({
         className="studio-options"
         align="start"
         collisionPadding={12}
-        data-lenis-prevent
       >
         <SelectGroup>
           {options.map((option) => (

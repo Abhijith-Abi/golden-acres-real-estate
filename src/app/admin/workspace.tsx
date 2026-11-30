@@ -120,17 +120,21 @@ export function Workspace({
     );
   }
   return (
-    <AdminShell active={section}>
-      <div className="studio-heading">
-        <h1>{labels[section]}</h1>
-        {section !== "settings" && (
+    <AdminShell
+      active={section}
+      action={
+        section !== "settings" && (
           <Button className="studio-primary" onClick={() => edit(-1)}>
             <Plus data-icon="inline-start" />
             Add {noun}
           </Button>
-        )}
+        )
+      }
+    >
+      <div className="studio-heading">
+        <h1>{labels[section]}</h1>
+        {section === "properties" && <PortfolioStats rows={rows} />}
       </div>
-      {section === "properties" && <PortfolioStats rows={rows} />}
       <div className="studio-notice" role="status">
         {notice}
       </div>

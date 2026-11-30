@@ -74,9 +74,11 @@ export function Brand() {
 }
 export function AdminShell({
   active,
+  action,
   children,
 }: {
   active: Section | "enquiries";
+  action?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -149,11 +151,15 @@ export function AdminShell({
             <ChevronRight size={14} />
             <strong>{title}</strong>
           </div>
-          <Button asChild variant="outline">
-            <Link href="/">
-              View website <ArrowUpRight data-icon="inline-end" />
-            </Link>
-          </Button>
+          <div className="studio-bar-actions">
+            <Button asChild variant="ghost">
+              <Link href="/" aria-label="View website">
+                <span>View website</span>{" "}
+                <ArrowUpRight data-icon="inline-end" />
+              </Link>
+            </Button>
+            {action}
+          </div>
         </header>
         <div className="studio-page">{children}</div>
       </div>

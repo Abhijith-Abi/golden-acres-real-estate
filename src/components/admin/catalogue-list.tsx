@@ -2,13 +2,12 @@
 import Image from "next/image";
 import { useState } from "react";
 import {
-  CircleCheck,
-  House,
+  LayoutGrid,
+  List,
   Layers,
   MapPin,
   Pencil,
   Search,
-  Star,
   Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -31,7 +30,15 @@ export const entryTitle = (row: Entry) =>
       "Business details and site imagery",
   );
 const display = (text: unknown) => String(text || "").replaceAll("-", " ");
-function Thumbnail({ src, section }: { src: unknown; section: Section }) {
+function Thumbnail({
+  src,
+  section,
+  large = false,
+}: {
+  src: unknown;
+  section: Section;
+  large?: boolean;
+}) {
   const [failed, setFailed] = useState(false);
   const Icon = sectionIcons[section];
   return (
@@ -39,7 +46,11 @@ function Thumbnail({ src, section }: { src: unknown; section: Section }) {
       {typeof src === "string" && src && !failed ? (
         <Image
           fill
-          sizes="64px"
+          sizes={
+            large
+              ? "(max-width: 620px) 100vw, (max-width: 1200px) 45vw, 30vw"
+              : "64px"
+          }
           src={src}
           alt=""
           onError={() => setFailed(true)}
@@ -51,31 +62,55 @@ function Thumbnail({ src, section }: { src: unknown; section: Section }) {
   );
 }
 export function PortfolioStats({ rows }: { rows: Entry[] }) {
-  const stats = [
-    { label: "Total listings", count: rows.length, Icon: House },
-    {
-      label: "Available",
-      count: rows.filter((r) => r.status === "available").length,
-      Icon: CircleCheck,
-    },
-    {
-      label: "Featured",
-      count: rows.filter((r) => r.featured).length,
-      Icon: Star,
-    },
-  ];
+  const available = rows.filter((row) => row.status === "available").length;
+  const featured = rows.filter((row) => row.featured).length;
   return (
-    <dl className="studio-stats">
-      {stats.map(({ label, count, Icon }) => (
-        <div key={label}>
-          <div>
-            <dt>{label}</dt>
-            <dd>{count}</dd>
-          </div>
-          <Icon aria-hidden />
-        </div>
-      ))}
-    </dl>
+    <p className="studio-summary">
+      <span>
+        <b>{rows.length}</b> listings
+      </span>
+      <span>
+        <b>{available}</b> available
+      </span>
+      <span>
+        <b>{featured}</b> featured
+      </span>
+    </p>
+  );
+}
+
+function RecordActions({
+  title,
+  edit,
+  remove,
+}: {
+  title: string;
+  edit: () => void;
+  remove?: () => void;
+}) {
+  return (
+    <>
+      <Button
+        variant="ghost"
+        size="icon"
+        title="Edit"
+        aria-label={"Edit " + title}
+        onClick={edit}
+      >
+        <Pencil />
+      </Button>
+      {remove && (
+        <Button
+          variant="ghost"
+          size="icon"
+          title="Delete"
+          aria-label={"Delete " + title}
+          onClick={remove}
+        >
+          <Trash2 />
+        </Button>
+      )}
+    </>
   );
 }
 export function CatalogueList({
@@ -91,6 +126,7 @@ export function CatalogueList({
 }) {
   const [query, setQuery] = useState(""),
     [status, setStatus] = useState("");
+  const [view, setView] = useState<"gallery" | "list">("gallery");
   const property = section === "properties";
   const filtered = rows
     .map((row, index) => ({ row, index }))
@@ -103,7 +139,7 @@ export function CatalogueList({
         (!status || row.status === status),
     );
   return (
-    <section className="studio-panel">
+    <section className="studio-panel" data-gallery={property && view === "gallery" || undefined}>
       <div className="studio-toolbar">
         <div className="studio-search">
           <Search />
@@ -116,21 +152,93 @@ export function CatalogueList({
           />
         </div>
         {property && (
-          <select
-            aria-label="Filter by status"
-            value={status}
-            onChange={(e) => setStatus(e.target.value)}
-          >
-            <option value="">All statuses</option>
-            {["available", "sold", "rented", "coming-soon"].map((s) => (
-              <option key={s} value={s}>
-                {display(s)}
-              </option>
-            ))}
-          </select>
+          <div className="studio-view-tools">
+            <select
+              aria-label="Filter by status"
+              value={status}
+              onChange={(e) => setStatus(e.target.value)}
+            >
+              <option value="">All statuses</option>
+              {["available", "sold", "rented", "coming-soon"].map((s) => (
+                <option key={s} value={s}>
+                  {display(s)}
+                </option>
+              ))}
+            </select>
+            <div
+              className="studio-view-switch"
+              role="group"
+              aria-label="Catalogue view"
+            >
+              {(["gallery", "list"] as const).map((mode) => {
+                const Icon = mode === "gallery" ? LayoutGrid : List;
+                return (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    key={mode}
+                    aria-pressed={view === mode}
+                    aria-label={
+                      mode === "gallery" ? "Gallery view" : "List view"
+                    }
+                    title={mode === "gallery" ? "Gallery view" : "List view"}
+                    onClick={() => setView(mode)}
+                  >
+                    <Icon />
+                  </Button>
+                );
+              })}
+            </div>
+          </div>
         )}
       </div>
-      {filtered.length ? (
+      {filtered.length && property && view === "gallery" ? (
+        <ul className="studio-gallery">
+          {filtered.map(({ row, index }) => {
+            const title = entryTitle(row),
+              photo = Array.isArray(row.images) ? row.images[0] : null;
+            return (
+              <li key={String(row.slug)}>
+                <article className="studio-listing">
+                  <div className="studio-listing-photo">
+                    <Thumbnail section={section} src={photo} large />
+                    <Badge
+                      variant="outline"
+                      className="studio-gallery-status"
+                      data-status={String(row.status)}
+                    >
+                      {display(row.status)}
+                    </Badge>
+                  </div>
+                  <div className="studio-listing-info">
+                    <small>
+                      <MapPin size={13} />
+                      {String(row.location)}
+                      {row.sample === true && " · Sample"}
+                    </small>
+                    <h2>
+                      <button onClick={() => onEdit(index)}>{title}</button>
+                    </h2>
+                  </div>
+                  <footer>
+                    <strong>
+                      {formatPrice(row.price as number | null) ||
+                        "Price on request"}
+                    </strong>
+                    <div className="studio-row-actions">
+                      <RecordActions
+                        title={title}
+                        edit={() => onEdit(index)}
+                        remove={() => onDelete(index)}
+                      />
+                    </div>
+                  </footer>
+                </article>
+              </li>
+            );
+          })}
+        </ul>
+      ) : filtered.length ? (
         <table className={"studio-table " + (property ? "is-property" : "")}>
           <thead>
             <tr>
@@ -196,26 +304,15 @@ export function CatalogueList({
                     </>
                   )}
                   <td className="studio-row-actions">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      title="Edit"
-                      aria-label={"Edit " + title}
-                      onClick={() => onEdit(index)}
-                    >
-                      <Pencil />
-                    </Button>
-                    {section !== "settings" && (
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        title="Delete"
-                        aria-label={"Delete " + title}
-                        onClick={() => onDelete(index)}
-                      >
-                        <Trash2 />
-                      </Button>
-                    )}
+                    <RecordActions
+                      title={title}
+                      edit={() => onEdit(index)}
+                      remove={
+                        section === "settings"
+                          ? undefined
+                          : () => onDelete(index)
+                      }
+                    />
                   </td>
                 </tr>
               );

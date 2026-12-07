@@ -45,10 +45,30 @@ export async function generateMetadata({
   const priceLabel =
     property.price != null ? formatPrice(property.price) : "Price on request";
   
-  const title = `${property.title} | ${property.location}`;
-  const description = `${property.summary} ${property.area.value.toLocaleString("en-IN")} ${property.area.unit} in ${property.location}, ${property.city}. ${priceLabel}.`;
-  const locationKeywords = [property.title, categoryLabels[property.category], property.location, property.city];
-  const ogDescription = description;
+  const title = property.sample
+    ? `${property.title} | ${property.location}`
+    : `${property.title} | Property for Sale in ${property.city}`;
+  const description = `${property.summary} ${property.area.value.toLocaleString("en-IN")} ${property.area.unit} in ${property.location}, ${property.city}. Asking ${priceLabel}.`;
+  const isKulathoor = property.slug.includes("kulathoor");
+  const locationKeywords = [
+    property.title,
+    categoryLabels[property.category],
+    `property for sale in ${property.location}`,
+    `houses for sale in ${property.location}`,
+    `real estate in ${property.location} ${property.city}`,
+    ...(property.bedrooms ? [`${property.bedrooms} BHK house in ${property.location}`] : []),
+    ...(isKulathoor
+      ? [
+          "4 BHK house in Kulathoor",
+          "house for sale in Kulathoor Kazhakootam",
+          "Kulathoor real estate Trivandrum",
+          "house near Technopark Kulathoor",
+        ]
+      : []),
+    property.location,
+    property.city,
+  ];
+  const ogDescription = `${property.title.split("(")[0].trim()} in ${property.location}. ${property.area.value.toLocaleString("en-IN")} ${property.area.unit}. Asking ${priceLabel}.`;
 
   return buildMetadata({
     title,

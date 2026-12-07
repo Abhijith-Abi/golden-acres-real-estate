@@ -9,7 +9,7 @@ import { absoluteUrl } from "@/lib/seo";
  * is deliberate: stamping `new Date()` on every build tells crawlers every
  * page changed every time, and they learn to ignore the signal.
  */
-const CONTENT_UPDATED = new Date("2026-11-30");
+const CONTENT_UPDATED = new Date("2026-12-07");
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const {

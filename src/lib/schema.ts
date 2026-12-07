@@ -67,6 +67,7 @@ export function siteGraph(services: Service[], { brand, contact, social }: Await
         ...(telephones.length ? { telephone: telephones[0] } : {}),
         ...(contact.email.address ? { email: contact.email.address } : {}),
         address,
+        geo: CITY_GEO,
         areaServed: [
           cityEntity,
           ...brand.serviceAreas
@@ -169,5 +170,28 @@ export function webPageSchema(opts: {
     isPartOf: { "@id": WEBSITE_ID },
     publisher: { "@id": ORG_ID },
     ...(opts.about ? { about: opts.about } : {}),
+  };
+}
+
+/** ItemList schema for verified property collections (location & category hubs). */
+export function itemListSchema(
+  name: string,
+  path: string,
+  items: { title: string; slug: string; image?: string }[],
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "@id": absoluteUrl(`${path}#itemlist`),
+    name,
+    url: absoluteUrl(path),
+    numberOfItems: items.length,
+    itemListElement: items.map((item, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: item.title,
+      url: absoluteUrl(`/properties/${item.slug}`),
+      ...(item.image ? { image: absoluteUrl(item.image) } : {}),
+    })),
   };
 }

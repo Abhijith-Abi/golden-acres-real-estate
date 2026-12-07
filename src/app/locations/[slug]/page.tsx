@@ -14,7 +14,7 @@ import { PropertyCard } from "@/components/property/PropertyCard";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { buildMetadata, coreKeywords } from "@/lib/seo";
-import { breadcrumbSchema, cityEntity, faqSchema, webPageSchema } from "@/lib/schema";
+import { breadcrumbSchema, cityEntity, faqSchema, itemListSchema, webPageSchema } from "@/lib/schema";
 
 
 export async function generateMetadata({
@@ -32,10 +32,22 @@ export async function generateMetadata({
     path: `/locations/${loc.slug}`,
     keywords: [
       `property for sale in ${loc.name}`,
+      `houses for sale in ${loc.name}`,
+      `3 BHK house in ${loc.name}`,
+      `villas for sale in ${loc.name}`,
       `land for sale in ${loc.name}`,
       `flats in ${loc.name}`,
       `real estate ${loc.name} Trivandrum`,
       `${loc.name} Thiruvananthapuram property`,
+      ...(loc.slug === "kazhakootam"
+        ? [
+            "3 BHK Kazhakootam house",
+            "3 BHK Kazhakkoottam house",
+            "house for sale in Kazhakkoottam",
+            "4 BHK house in Kulathoor Kazhakootam",
+            "villa in Chanthavila Kazhakootam",
+          ]
+        : []),
       ...coreKeywords.slice(0, 6),
     ],
   });
@@ -57,6 +69,7 @@ export default async function LocationPage({
   const otherAreas = locations.filter((l) => l.slug !== loc.slug);
   const types = propertyTypePages.filter((t) => loc.propertyTypes.includes(t.slug));
 
+  const verifiedNearby = nearby.filter((p) => !p.sample);
   const placeName =
     loc.slug === "trivandrum-city" ? "Thiruvananthapuram city centre" : `${loc.name}, Thiruvananthapuram`;
 
@@ -70,15 +83,30 @@ export default async function LocationPage({
             { name: loc.name, path },
           ]),
           webPageSchema({
+            type: "CollectionPage",
             name: loc.seoTitle,
             description: loc.seoDescription,
             path,
             about: {
               "@type": "Place",
               name: placeName,
+              ...(loc.slug === "kazhakootam" ? { alternateName: "Kazhakkoottam, Thiruvananthapuram" } : {}),
               containedInPlace: cityEntity,
             },
           }),
+          ...(verifiedNearby.length > 0
+            ? [
+                itemListSchema(
+                  `Verified Properties for Sale in ${loc.name}, Trivandrum`,
+                  path,
+                  verifiedNearby.map((p) => ({
+                    title: p.title,
+                    slug: p.slug,
+                    image: p.images[0],
+                  })),
+                ),
+              ]
+            : []),
           faqSchema(loc.faqs),
         ]}
       />

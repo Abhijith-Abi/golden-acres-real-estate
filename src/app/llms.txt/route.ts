@@ -25,7 +25,7 @@ export async function GET() {
     "",
     "## Key facts",
     `- Business: ${brand.legalName}`,
-    "- Location served: Trivandrum (Thiruvananthapuram), Kerala, India",
+    "- Location served: Trivandrum (Thiruvananthapuram), Kerala, India — including Kazhakootam (Kazhakkoottam), Kulathoor, Chanthavila, Technopark corridor",
     `- Areas: ${locations.map(l => l.name).join(", ")}`,
     `- Focus: ${brand.focus.join(", ")}`,
     `- Phone / WhatsApp: ${contact.phone.display}${contact.phoneAlt.display ? `, ${contact.phoneAlt.display}` : ""}`,

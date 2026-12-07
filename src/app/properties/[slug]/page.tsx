@@ -50,6 +50,7 @@ export async function generateMetadata({
     : `${property.title} | Property for Sale in ${property.city}`;
   const description = `${property.summary} ${property.area.value.toLocaleString("en-IN")} ${property.area.unit} in ${property.location}, ${property.city}. Asking ${priceLabel}.`;
   const isKulathoor = property.slug.includes("kulathoor");
+  const isKazhakootam = property.location.toLowerCase() === "kazhakootam";
   const locationKeywords = [
     property.title,
     categoryLabels[property.category],
@@ -57,6 +58,15 @@ export async function generateMetadata({
     `houses for sale in ${property.location}`,
     `real estate in ${property.location} ${property.city}`,
     ...(property.bedrooms ? [`${property.bedrooms} BHK house in ${property.location}`] : []),
+    ...(isKazhakootam
+      ? [
+          "3 BHK Kazhakootam house",
+          "3 BHK Kazhakkoottam house",
+          "house for sale in Kazhakkoottam",
+          "villas in Kazhakootam",
+          "house near Technopark",
+        ]
+      : []),
     ...(isKulathoor
       ? [
           "4 BHK house in Kulathoor",
@@ -108,9 +118,37 @@ export default async function PropertyDetailsPage({
 
   const path = `/properties/${property.slug}`;
 
+  const isKulathoor = property.slug.includes("kulathoor");
+  const isChanthavila = property.slug.includes("chanthavila");
+  const plotSpec = property.specifications.find((s) => /plot/i.test(s.label))?.value;
+  const waterSpec = property.specifications.find((s) => /water/i.test(s.label))?.value;
+  const gasSpec = property.specifications.find((s) => /gas/i.test(s.label))?.value;
+
   const propertyFaqs = [
-    { question: "What is the asking price?", answer: priceLabel },
-    { question: "Where is the property located?", answer: `${property.location}, ${property.city}` },
+    {
+      question: `What is the asking price and size of this ${property.location} property?`,
+      answer: `The asking price is ${priceLabel} for ${property.area.value.toLocaleString("en-IN")} ${property.area.unit}${plotSpec ? ` on a ${plotSpec} plot` : ""}${property.bedrooms ? ` (${property.bedrooms} BHK)` : ""} in ${isKulathoor ? "Kulathoor, Kazhakootam" : isChanthavila ? "Chanthavila, Kazhakootam" : property.location}, ${property.city}.`,
+    },
+    ...(waterSpec || gasSpec
+      ? [
+          {
+            question: "What water and utility connections are available?",
+            answer: `This property includes ${[waterSpec, gasSpec].filter(Boolean).join(" and ")}.`,
+          },
+        ]
+      : []),
+    {
+      question: "Where is the property located and how is connectivity?",
+      answer: isKulathoor
+        ? "Located in Kulathoor (Kazhakootam / Kazhakkoottam), Thiruvananthapuram, with quick access to Technopark, Kulathoor Junction, and the NH 66 bypass."
+        : isChanthavila
+        ? "Located in Chanthavila (Kazhakootam / Kazhakkoottam), Thiruvananthapuram, near Technopark Phases 1–3, Kariavattom, and the NH 66 bypass."
+        : `Located in ${property.location}, ${property.city}, Kerala, with convenient access to local schools, hospitals, and main road links.`,
+    },
+    {
+      question: "How can I schedule a site visit or verify documents?",
+      answer: `Call or WhatsApp Golden Acres Real Estates at ${contact.phone.display} or submit the enquiry form on this page to arrange an accompanied site visit and title document review.`,
+    },
   ];
 
   const listingSchema = property.sample
@@ -148,9 +186,20 @@ export default async function PropertyDetailsPage({
           ...(property.bathrooms != null ? { numberOfBathroomsTotal: property.bathrooms } : {}),
           address: {
             "@type": "PostalAddress",
+            streetAddress: isKulathoor
+              ? "Kulathoor"
+              : isChanthavila
+              ? "Chanthavila"
+              : property.location,
             addressLocality: property.location,
             addressRegion: "Kerala",
+            postalCode: isKulathoor ? "695583" : isChanthavila ? "695584" : "695001",
             addressCountry: "IN",
+          },
+          geo: {
+            "@type": "GeoCoordinates",
+            latitude: isKulathoor ? 8.5567 : isChanthavila ? 8.5872 : 8.5241,
+            longitude: isKulathoor ? 76.8794 : isChanthavila ? 76.8687 : 76.9366,
           },
           amenityFeature: property.amenities.map((item) => ({
             "@type": "LocationFeatureSpecification",

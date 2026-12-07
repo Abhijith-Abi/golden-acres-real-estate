@@ -29,24 +29,29 @@ export const locations: Location[] = [
   {
     slug: "kazhakootam",
     name: "Kazhakootam",
-    seoTitle: "Property in Kazhakootam, Trivandrum",
+    seoTitle: "Property, 3 BHK & 4 BHK Houses in Kazhakootam (Kazhakkoottam), Trivandrum",
     seoDescription:
-      "Land, flats, villas and commercial property in Kazhakootam, Trivandrum — the Technopark corridor. Local guidance from Golden Acres Real Estates.",
-    heading: "Property for sale in Kazhakootam, Trivandrum",
-    lede: "Land, flats and houses in the Technopark corridor — Trivandrum's most active growth belt.",
+      "3 BHK & 4 BHK houses, villas, flats and land for sale in Kazhakootam (Kazhakkoottam), Kulathoor & Chanthavila near Technopark, Trivandrum.",
+    heading: "Property & Houses for sale in Kazhakootam (Kazhakkoottam), Trivandrum",
+    lede: "3 BHK & 4 BHK houses, villas, flats and plots in the Technopark corridor — Kulathoor, Chanthavila & Kazhakkoottam.",
     intro: [
-      "Kazhakootam sits on the northern edge of Thiruvananthapuram along the NH 66 bypass and is best known as the neighbourhood around Technopark, Kerala's flagship IT park. Demand from IT professionals, together with institutions such as Sainik School Kazhakootam and the University of Kerala campus at Kariavattom, has made it one of the busiest residential and rental markets in the city.",
-      "Golden Acres Real Estates tracks Kazhakootam plot by plot. We help you compare apartments, independent houses and residential land, check title and access, and judge how a particular road or lane compares with the wider corridor before you commit.",
+      "Kazhakootam (also spelled Kazhakkoottam) sits on the northern edge of Thiruvananthapuram along the NH 66 bypass and is best known as the neighbourhood around Technopark, Kerala's flagship IT park. Residential pockets such as Kulathoor, Chanthavila, and Kariavattom attract IT professionals and families thanks to institutions like Sainik School Kazhakootam, Greenfield International Stadium, and the University of Kerala campus.",
+      "Golden Acres Real Estates tracks Kazhakootam plot by plot — from 3 BHK contemporary villas in Chanthavila (2,000–2,200 sq.ft on 5–5.5 cents, ₹1.00–1.05 Cr) to 4 BHK independent houses in Kulathoor (1,400 sq.ft on 9.5 cents, ₹98 Lakhs). We verify title deeds, water and utility connections, and road access before you commit.",
     ],
     highlights: [
-      "Close to Technopark and the Kazhakootam–Karyavattom institutional belt",
+      "Close to Technopark Phases 1–3, Kulathoor, and the Kazhakootam–Karyavattom belt",
       "Direct access to the NH 66 bypass for the airport, Kovalam and the city",
-      "Prime residential enclaves like Chanthavila with new 3 BHK villas from ₹1.00 Cr",
+      "Verified 3 BHK villas in Chanthavila (₹1.00–1.05 Cr) and 4 BHK houses in Kulathoor (₹98 Lakhs)",
       "Steady rental demand from working professionals and students",
-      "Mix of apartments, independent houses and residential plots",
+      "Mix of apartments, independent houses, villas and residential plots",
     ],
     propertyTypes: ["flats-for-sale", "land-for-sale", "houses-villas-for-sale", "commercial-property"],
     faqs: [
+      {
+        question: "What is the price of 3 BHK and 4 BHK houses in Kazhakootam (Kazhakkoottam)?",
+        answer:
+          "Verified independent 3 BHK and 4 BHK houses and villas in Kazhakootam neighbourhoods such as Kulathoor and Chanthavila typically range around ₹98 Lakhs to ₹1.05 Cr depending on plot extent (5 to 9.5 cents), built-up area (1,400 to 2,200 sq.ft), and proximity to Technopark and NH 66.",
+      },
       {
         question: "Why is Kazhakootam popular with property buyers in Trivandrum?",
         answer:
@@ -55,7 +60,7 @@ export const locations: Location[] = [
       {
         question: "What types of property are available in Kazhakootam?",
         answer:
-          "Apartments and flats, independent houses and villas, residential plots and some commercial space. Golden Acres Real Estates can shortlist options by budget and distance from Technopark.",
+          "Apartments and flats, independent 3 BHK and 4 BHK houses and villas, residential plots and commercial space across Kazhakootam, Kulathoor, and Chanthavila. Golden Acres Real Estates can shortlist options by budget and distance from Technopark.",
       },
     ],
   },

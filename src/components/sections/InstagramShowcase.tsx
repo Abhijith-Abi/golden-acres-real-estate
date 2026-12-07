@@ -1,14 +1,17 @@
+import { getSettings } from "@/lib/cms/store";
+import { getContent } from "@/lib/cms/store";
 import Image from "next/image";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Reveal } from "@/components/ui/motion-primitives";
 import { InstagramIcon } from "@/components/ui/icons";
-import { instagramPosts, instagramProfileUrl } from "@/data/instagram";
 
 /**
  * Instagram showcase — image grid when posts are configured
  * (src/data/instagram.ts), plus a permanent profile CTA.
  */
-export function InstagramShowcase() {
+export async function InstagramShowcase() {
+  const { social: { instagram: instagramProfileUrl } } = await getSettings();
+  const { instagramPosts } = await getContent();
   return (
     <section className="py-24 lg:py-32" aria-labelledby="instagram-heading">
       <div className="container-site">

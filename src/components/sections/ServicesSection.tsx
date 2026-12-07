@@ -1,3 +1,4 @@
+import { getContent } from "@/lib/cms/store";
 import Link from "next/link";
 import {
   Home,
@@ -10,7 +11,6 @@ import {
 } from "lucide-react";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Reveal } from "@/components/ui/motion-primitives";
-import { services } from "@/data/services";
 import type { Service } from "@/types";
 
 const iconMap: Record<Service["icon"], React.ComponentType<{ className?: string }>> = {
@@ -23,7 +23,8 @@ const iconMap: Record<Service["icon"], React.ComponentType<{ className?: string 
 };
 
 /** Services — editorial numbered rows with hairline dividers. */
-export function ServicesSection() {
+export async function ServicesSection() {
+  const { services } = await getContent();
   return (
     <section className="py-24 lg:py-36" aria-labelledby="services-heading">
       <div className="container-site">

@@ -1,12 +1,12 @@
+import { getSettings } from "@/lib/cms/store";
 import Image from "next/image";
 import { Reveal } from "@/components/ui/motion-primitives";
 import { WhatsAppIcon } from "@/components/ui/icons";
-import { imagery } from "@/data/imagery";
-import { contact } from "@/config/contact";
 import { buildWhatsAppUrl, generalEnquiryMessage } from "@/lib/whatsapp";
 
 /** Full-bleed enquiry band with WhatsApp handoff. */
-export function EnquiryCTA() {
+export async function EnquiryCTA() {
+  const { imagery, contact } = await getSettings();
   return (
     <section className="relative overflow-hidden py-28 lg:py-40" aria-labelledby="enquiry-cta-heading">
       <Image

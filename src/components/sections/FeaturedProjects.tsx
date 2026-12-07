@@ -1,16 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, MapPin, Building2, Trees, Landmark, Sparkles } from "lucide-react";
+import { ArrowRight, MapPin, Sparkles } from "lucide-react";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { GhostButton } from "@/components/ui/buttons";
 import { Reveal } from "@/components/ui/motion-primitives";
-import { getFeaturedProjects } from "@/data/projects";
+import { getContent } from "@/lib/cms/store";
 
-const categoryIcons = {
-  Residential: Building2,
-  "Land & Plots": Trees,
-  Commercial: Landmark,
-};
 
 /**
  * Featured Projects — Architectural Luxury Bento Grid.
@@ -18,8 +13,8 @@ const categoryIcons = {
  *   - Top Tier: 7-col Hero Showcase + 5-col Land Portfolio (both 460px height)
  *   - Lower Tier: 6-col Commercial Hub + 6-col Bespoke Advisory VIP Tile (both 320px height)
  */
-export function FeaturedProjects() {
-  const [lead, side, closing] = getFeaturedProjects();
+export async function FeaturedProjects() {
+  const [lead, side, closing] = (await getContent()).projects.filter(project => project.featured);
 
   return (
     <section
@@ -106,7 +101,7 @@ export function FeaturedProjects() {
 
                       <div className="mt-3.5 sm:mt-4 flex flex-wrap items-center justify-between gap-2.5 border-t border-ivory/15 pt-3 sm:pt-3.5 text-[11.5px] sm:text-[12px]">
                         <span className="text-ivory/60 whitespace-nowrap">
-                          Verified Title · Technopark Belt
+                          {lead.sample ? "Sample project" : lead.category}
                         </span>
                         <span className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-[0.18em] text-gold-soft group-hover:text-ivory transition-colors whitespace-nowrap shrink-0">
                           <span>View Case Study</span>
@@ -165,7 +160,7 @@ export function FeaturedProjects() {
 
                       <div className="mt-3.5 sm:mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-ivory/15 pt-3 text-[11.5px] sm:text-[12px]">
                         <span className="text-ivory/60 whitespace-nowrap">
-                          10-25 Cents · Clear Deeds
+                          {side.sample ? "Sample project" : side.category}
                         </span>
                         <span className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-[0.18em] text-gold-soft group-hover:text-ivory transition-colors whitespace-nowrap shrink-0">
                           <span>View Portfolio</span>
@@ -220,7 +215,7 @@ export function FeaturedProjects() {
                       </h3>
                       <div className="mt-2.5 sm:mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-ivory/15 pt-2 sm:pt-2.5 text-[11.5px] sm:text-[12px]">
                         <span className="text-ivory/65 whitespace-nowrap">
-                          High Footfall Frontage
+                          {closing.sample ? "Sample project" : closing.category}
                         </span>
                         <span className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-[0.18em] text-gold-soft group-hover:text-ivory transition-colors whitespace-nowrap shrink-0">
                           <span>View Details</span>

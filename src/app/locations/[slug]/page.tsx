@@ -1,3 +1,5 @@
+import { getSettings } from "@/lib/cms/store";
+import { getContent } from "@/lib/cms/store";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,25 +12,19 @@ import { FaqSection } from "@/components/sections/FaqSection";
 import { EnquiryCTA } from "@/components/sections/EnquiryCTA";
 import { PropertyCard } from "@/components/property/PropertyCard";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { getLocation, locations } from "@/data/locations";
-import { propertyTypePages } from "@/data/property-types";
-import { properties } from "@/data/properties";
-import { contact } from "@/config/contact";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { buildMetadata, coreKeywords } from "@/lib/seo";
 import { breadcrumbSchema, cityEntity, faqSchema, webPageSchema } from "@/lib/schema";
 
-export function generateStaticParams() {
-  return locations.map((l) => ({ slug: l.slug }));
-}
 
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
+  const { locations } = await getContent();
   const { slug } = await params;
-  const loc = getLocation(slug);
+  const loc = locations.find(item => item.slug === slug);
   if (!loc) return {};
   return buildMetadata({
     title: loc.seoTitle,
@@ -50,8 +46,10 @@ export default async function LocationPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  const { contact } = await getSettings();
+  const { locations, propertyTypePages, properties } = await getContent();
   const { slug } = await params;
-  const loc = getLocation(slug);
+  const loc = locations.find(item => item.slug === slug);
   if (!loc) notFound();
 
   const path = `/locations/${loc.slug}`;

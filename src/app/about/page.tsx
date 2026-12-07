@@ -1,25 +1,27 @@
+import { getPageCopy, pageMetadata } from "@/lib/cms/pages";
+import { getSettings } from "@/lib/cms/store";
 import Image from "next/image";
 import { Compass, Eye, ShieldCheck, HeartHandshake, KeyRound, Users } from "lucide-react";
 import { PageHero } from "@/components/layout/PageHero";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Reveal, ImageReveal } from "@/components/ui/motion-primitives";
 import { EnquiryCTA } from "@/components/sections/EnquiryCTA";
-import { imagery } from "@/data/imagery";
-import { brand } from "@/config/brand";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { buildMetadata, coreKeywords } from "@/lib/seo";
+import { coreKeywords } from "@/lib/seo";
 import { breadcrumbSchema, webPageSchema } from "@/lib/schema";
 
 const aboutDescription =
   "About Golden Acres Real Estates, a trusted real estate consultancy in Trivandrum (Thiruvananthapuram) for residential, commercial and land property.";
 
-export const metadata = buildMetadata({
-  title: "About Golden Acres | Real Estate Trivandrum",
-  absoluteTitle: true,
-  description: aboutDescription,
-  path: "/about",
-  keywords: ["about Golden Acres Real Estates", "real estate consultants Trivandrum", ...coreKeywords.slice(0, 5)],
-});
+export async function generateMetadata() {
+  return pageMetadata({
+    title: "About Golden Acres | Real Estate Trivandrum",
+    absoluteTitle: true,
+    description: aboutDescription,
+    path: "/about",
+    keywords: ["about Golden Acres Real Estates", "real estate consultants Trivandrum", ...coreKeywords.slice(0, 5)],
+  });
+}
 
 const values = [
   {
@@ -44,7 +46,9 @@ const values = [
   },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const copy = await getPageCopy("/about");
+  const { imagery, brand } = await getSettings();
   return (
     <>
       <JsonLd
@@ -58,10 +62,13 @@ export default function AboutPage() {
             name: `About ${brand.legalName}`,
             description: aboutDescription,
             path: "/about",
+            ...(copy?.heading && { name: copy.heading }),
+            ...(copy?.introduction && { description: copy.introduction }),
           }),
         ]}
       />
       <PageHero
+        copy={copy}
         breadcrumb="About Us"
         eyebrow="Our story"
         title={

@@ -13,6 +13,53 @@ import { propertyImagery } from "./imagery";
  */
 export const properties: Property[] = [
   {
+    slug: "4bhk-independent-house-kulathoor-kazhakootam",
+    title: "4 BHK Independent House (1,400 sq.ft, 9.5 Cents) at Kulathoor, Kazhakootam",
+    summary:
+      "Spacious 4 BHK independent house on a 9.5 cents plot with 1,400 sq.ft built-up area, open well, water connection, and underground gas connection at Kulathoor, Kazhakootam.",
+    description: [
+      "Located in the sought-after residential neighbourhood of Kulathoor near Kazhakootam and Technopark, this well-maintained 4 BHK independent house sits on an expansive 9.5 cents dry land plot with 1,400 sq.ft of built-up area.",
+      "Designed in classic Kerala architectural style with a tiled sloped roof, carved verandah sit-out, and covered car parking, the property offers generous outdoor yard space surrounded by mature greenery and compound walls.",
+      "Equipped with essential modern utilities including a perennial open well, piped water connection, and an underground piped gas connection — ideal for families seeking a spacious home near Technopark, NH 66, and Kulathoor Junction.",
+    ],
+    category: "house-villa",
+    status: "available",
+    location: "Kazhakootam",
+    city: "Trivandrum",
+    price: 9800000,
+    area: { value: 1400, unit: "sq.ft" },
+    bedrooms: 4,
+    bathrooms: null,
+    images: [
+      "/properties/kulathoor-4bhk-house/01-front-elevation.jpg",
+      "/properties/kulathoor-4bhk-house/02-courtyard-verandah.jpg",
+      "/properties/kulathoor-4bhk-house/03-car-porch-entrance.jpg",
+      "/properties/kulathoor-4bhk-house/04-sitout-pillars.jpg",
+    ],
+    specifications: [
+      { label: "Plot Area", value: "9.5 Cents" },
+      { label: "Built-up Area", value: "1,400 sq.ft" },
+      { label: "Configuration", value: "4 BHK" },
+      { label: "Asking Price", value: "₹98 Lakhs" },
+      { label: "Location", value: "Kulathoor, Kazhakootam, Trivandrum" },
+      { label: "Water Source", value: "Open Well & Water Connection" },
+      { label: "Gas Supply", value: "Underground Gas Connection" },
+      { label: "Parking", value: "Covered Car Porch + Spacious Yard" },
+    ],
+    amenities: [
+      "9.5 cents spacious residential plot",
+      "Perennial open well",
+      "Piped water connection",
+      "Underground gas connection",
+      "Covered car parking",
+      "Traditional Kerala sit-out & verandah",
+      "Compound wall & mature greenery",
+      "Close to Kulathoor Junction, Technopark & NH 66",
+    ],
+    featured: true,
+    sample: false,
+  },
+  {
     slug: "3bhk-contemporary-villa-chanthavila-kazhakootam",
     title: "3 BHK Contemporary Villa (2,200 sq.ft, 5.5 Cents) at Chanthavila, Kazhakootam",
     summary:

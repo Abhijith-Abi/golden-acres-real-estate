@@ -1,10 +1,5 @@
-import { brand } from "@/config/brand";
-import { contact } from "@/config/contact";
-import { social } from "@/config/social";
-import { locations } from "@/data/locations";
-import { propertyTypePages } from "@/data/property-types";
-import { properties } from "@/data/properties";
-import { services } from "@/data/services";
+import { getSettings } from "@/lib/cms/store";
+import { getContent } from "@/lib/cms/store";
 import { absoluteUrl } from "@/lib/seo";
 import { formatPrice } from "@/lib/utils";
 
@@ -13,10 +8,12 @@ import { formatPrice } from "@/lib/utils";
  * (an emerging convention, see llmstxt.org). Kept factual and in sync with
  * the site data files, so it never drifts from what the pages say.
  */
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
 
-export function GET() {
-  const verifiedListings = properties.filter((p) => !p.sample);
+export async function GET() {
+  const { brand, contact, social } = await getSettings();
+  const { properties, locations, propertyTypePages, services } = await getContent();
+  const verifiedListings = properties.filter((p) => !p.sample && p.status === "available");
 
   const lines = [
     `# ${brand.legalName}`,
@@ -29,7 +26,7 @@ export function GET() {
     "## Key facts",
     `- Business: ${brand.legalName}`,
     "- Location served: Trivandrum (Thiruvananthapuram), Kerala, India",
-    `- Areas: ${brand.serviceAreas.join(", ")}`,
+    `- Areas: ${locations.map(l => l.name).join(", ")}`,
     `- Focus: ${brand.focus.join(", ")}`,
     `- Phone / WhatsApp: ${contact.phone.display}${contact.phoneAlt.display ? `, ${contact.phoneAlt.display}` : ""}`,
     `- Instagram: ${social.instagram}`,
@@ -37,7 +34,7 @@ export function GET() {
     "## Verified Available Properties",
     ...verifiedListings.map(
       (p) =>
-        `- [${p.title}](${absoluteUrl(`/properties/${p.slug}`)}): ${p.summary} Price: ${p.price ? formatPrice(p.price) : "Price on request"}. Specifications: ${p.area.value} ${p.area.unit}, ${p.bedrooms ? `${p.bedrooms} BHK` : ""}, location: ${p.location}, Trivandrum.`
+        `- [${p.title}](${absoluteUrl(`/properties/${p.slug}`)}): ${p.summary} Price: ${p.price ? formatPrice(p.price) : "Price on request"}. Specifications: ${p.area.value} ${p.area.unit}, ${p.bedrooms ? `${p.bedrooms} BHK` : ""}, location: ${p.location}, ${p.city}.`
     ),
     "",
     "## Main pages",
@@ -63,7 +60,7 @@ export function GET() {
   return new Response(lines.join("\n"), {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": "public, max-age=3600, s-maxage=86400",
+      "Cache-Control": "public, max-age=0, must-revalidate",
     },
   });
 }

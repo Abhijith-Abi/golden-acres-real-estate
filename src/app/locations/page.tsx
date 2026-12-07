@@ -1,25 +1,30 @@
+import { getPageCopy, pageMetadata } from "@/lib/cms/pages";
+import { getContent } from "@/lib/cms/store";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { PageHero } from "@/components/layout/PageHero";
 import { Reveal } from "@/components/ui/motion-primitives";
 import { EnquiryCTA } from "@/components/sections/EnquiryCTA";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { locations } from "@/data/locations";
-import { buildMetadata, coreKeywords } from "@/lib/seo";
+import { coreKeywords } from "@/lib/seo";
 import { breadcrumbSchema, webPageSchema } from "@/lib/schema";
 import { absoluteUrl } from "@/lib/seo";
 
 const description =
   "Property for sale across Trivandrum: Kazhakootam, Attukal, Vilappilsala, Pothencode, Anayara, Vellayani, Malayinkeezhu, and city centre corridors.";
 
-export const metadata = buildMetadata({
-  title: "Areas We Serve in Trivandrum",
-  description,
-  path: "/locations",
-  keywords: ["Trivandrum localities property", "areas in Thiruvananthapuram real estate", ...coreKeywords.slice(0, 6)],
-});
+export async function generateMetadata() {
+  return pageMetadata({
+    title: "Areas We Serve in Trivandrum",
+    description,
+    path: "/locations",
+    keywords: ["Trivandrum localities property", "areas in Thiruvananthapuram real estate", ...coreKeywords.slice(0, 6)],
+  });
+}
 
-export default function LocationsPage() {
+export default async function LocationsPage() {
+  const copy = await getPageCopy("/locations");
+  const { locations } = await getContent();
   return (
     <>
       <JsonLd
@@ -34,7 +39,9 @@ export default function LocationsPage() {
               name: "Areas we serve in Trivandrum",
               description,
               path: "/locations",
-            }),
+            ...(copy?.heading && { name: copy.heading }),
+            ...(copy?.introduction && { description: copy.introduction }),
+          }),
             mainEntity: {
               "@type": "ItemList",
               itemListElement: locations.map((l, i) => ({
@@ -48,6 +55,7 @@ export default function LocationsPage() {
         ]}
       />
       <PageHero
+        copy={copy}
         breadcrumb="Locations"
         eyebrow="Areas we serve"
         title={

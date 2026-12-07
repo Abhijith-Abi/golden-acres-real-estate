@@ -1,4 +1,6 @@
 "use client";
+import { useSettings } from "@/components/providers/SettingsProvider";
+
 
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -33,7 +35,6 @@ import {
   type EnquiryPayload,
 } from "@/lib/validations/enquiry";
 import { submitForm, type SubmissionContext } from "@/lib/forms/submit";
-import { brand } from "@/config/brand";
 
 /** Premium enquiry form — RHF + Zod, honeypot spam trap, honest delivery. */
 export function EnquiryForm({
@@ -47,6 +48,7 @@ export function EnquiryForm({
   defaultLocation?: string;
   compact?: boolean;
 }) {
+  const { brand, contact } = useSettings();
   const [submitting, setSubmitting] = useState(false);
   const startedAt = useRef<number | null>(null);
 
@@ -77,7 +79,7 @@ export function EnquiryForm({
       return;
     }
     setSubmitting(true);
-    const result = await submitForm(values, context);
+    const result = await submitForm(values, context, contact.whatsapp.number);
     setSubmitting(false);
 
     if (result.status === "success") {

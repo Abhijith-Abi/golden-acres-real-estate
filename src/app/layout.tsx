@@ -1,3 +1,7 @@
+import { PublicChrome } from "@/components/layout/PublicChrome";
+import { SettingsProvider } from "@/components/providers/SettingsProvider";
+import { getContent, getSettings } from "@/lib/cms/store";
+export const dynamic = "force-dynamic";
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Manrope } from "next/font/google";
 import Script from "next/script";
@@ -121,7 +125,9 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const { navigation, locations, propertyTypePages, services } = await getContent();
+  const settings = await getSettings();
   const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 
   return (
@@ -132,7 +138,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         {gaId && (
-          <>
+          <PublicChrome>
             <Script
               strategy="afterInteractive"
               src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
@@ -149,26 +155,26 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 `,
               }}
             />
-          </>
+          </PublicChrome>
         )}
       </head>
       <body className="flex min-h-full flex-col">
-        <JsonLd data={siteGraph()} />
-        <SmoothScrollProvider>
+        <JsonLd data={siteGraph(services, settings)} />
+        <SettingsProvider value={settings}><SmoothScrollProvider>
           <a
             href="#main"
             className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-sm focus:bg-charcoal focus:px-4 focus:py-2 focus:text-ivory"
           >
             Skip to content
           </a>
-          <Navbar />
+          <PublicChrome><Navbar navigation={navigation} /></PublicChrome>
           <main id="main" className="flex-1">
             {children}
           </main>
-          <Footer />
-          <FloatingWhatsApp />
+          <PublicChrome><Footer navigation={navigation} locations={locations} propertyTypePages={propertyTypePages} />
+          <FloatingWhatsApp /></PublicChrome>
           <Toaster position="bottom-center" />
-        </SmoothScrollProvider>
+        </SmoothScrollProvider></SettingsProvider>
       </body>
     </html>
   );

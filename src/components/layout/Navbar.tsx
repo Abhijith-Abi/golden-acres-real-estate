@@ -1,11 +1,11 @@
 "use client";
+import type { Content } from "@/lib/cms/models";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import { Menu } from "lucide-react";
-import { navigation } from "@/data/navigation";
 import { Logo } from "./Logo";
 import { MobileMenu } from "./MobileMenu";
 import { cn } from "@/lib/utils";
@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
  *  - Over the home hero (page top): transparent, ivory text.
  *  - After scroll / on inner pages: warm glass panel, charcoal text.
  */
-export function Navbar() {
+export function Navbar({ navigation }: Pick<Content, "navigation">) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -120,7 +120,7 @@ export function Navbar() {
         </div>
       </motion.header>
 
-      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
+      <MobileMenu navigation={navigation} open={menuOpen} onClose={() => setMenuOpen(false)} />
     </>
   );
 }

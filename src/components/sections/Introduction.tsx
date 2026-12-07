@@ -1,11 +1,11 @@
+import { getSettings } from "@/lib/cms/store";
 import Image from "next/image";
 import { Reveal, ImageReveal } from "@/components/ui/motion-primitives";
 import { GoldLink } from "@/components/ui/buttons";
-import { imagery } from "@/data/imagery";
-import { brand } from "@/config/brand";
 
 /** Editorial introduction — brand philosophy with a two-image composition. */
-export function Introduction() {
+export async function Introduction() {
+  const { imagery, brand } = await getSettings();
   return (
     <section className="py-24 lg:py-36" aria-labelledby="intro-heading">
       <div className="container-site grid items-center gap-14 lg:grid-cols-2 lg:gap-20">

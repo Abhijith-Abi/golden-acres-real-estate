@@ -1,10 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, MapPin, BedDouble, Bath, Ruler, Sparkles, Building2 } from "lucide-react";
+import { ArrowRight, MapPin, BedDouble, Bath, Ruler, Sparkles } from "lucide-react";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { GhostButton } from "@/components/ui/buttons";
 import { Reveal } from "@/components/ui/motion-primitives";
-import { properties } from "@/data/properties";
+import { getContent } from "@/lib/cms/store";
+import { formatPrice } from "@/lib/utils";
 
 const categoryNames: Record<string, string> = {
   "house-villa": "House · Villa",
@@ -20,12 +21,10 @@ const categoryNames: Record<string, string> = {
  *   - Stacked Spotlight Tiles (Right 5 Columns, two 255px cards)
  *   - Lower Trio (Three balanced 300px cards including the Portfolio VIP Tile)
  */
-export function FeaturedProperties() {
-  const lead = properties.find((p) => !p.sample) || properties[0];
-  const p2 = properties.find((p) => p.slug === "sample-apartment-anayara") || properties[1];
-  const p3 = properties.find((p) => p.slug === "sample-commercial-enchakkal") || properties[2];
-  const p4 = properties.find((p) => p.slug === "sample-plot-vellayani") || properties[3];
-  const p5 = properties.find((p) => p.slug === "sample-villa-vilappilsala") || properties[4];
+export async function FeaturedProperties() {
+  const { properties, locations } = await getContent();
+  const [lead, p2, p3, p4, p5] = properties.filter(p => p.featured);
+  if (!lead) return null;
 
   return (
     <section
@@ -43,7 +42,7 @@ export function FeaturedProperties() {
                 <em className="italic text-gold-deep">this week&apos;s walk-ins</em>
               </span>
             }
-            lede="A snapshot of verified residential and commercial opportunities currently moving across Trivandrum."
+            lede="A snapshot of featured residential and commercial opportunities currently moving across Trivandrum."
             className="max-w-2xl"
           />
           <Reveal delay={0.15} className="hidden md:block">
@@ -89,7 +88,7 @@ export function FeaturedProperties() {
                     </span>
                   </div>
                   <span className="hidden sm:inline-flex glass-badge rounded-full px-3 py-1 text-[9px] font-medium uppercase tracking-[0.2em] text-ivory/80 whitespace-nowrap shrink-0">
-                    Featured Residence
+                    Featured property
                   </span>
                 </div>
 
@@ -98,7 +97,7 @@ export function FeaturedProperties() {
                   <div className="glass-dark rounded-xl p-4 sm:p-6 transition-all duration-300 group-hover:border-gold/50 group-hover:shadow-[0_16px_40px_rgba(212,175,55,0.2)]">
                     <p className="flex items-center gap-1.5 text-[10.5px] sm:text-[11px] font-medium uppercase tracking-[0.2em] text-gold-soft">
                       <MapPin className="size-3.5 text-gold shrink-0" />
-                      {lead.location}, Trivandrum
+                      {lead.location}, {lead.city}
                     </p>
                     <h3 className="mt-1.5 sm:mt-2 font-serif text-xl sm:text-2xl lg:text-3xl font-light text-ivory transition-colors group-hover:text-gold-soft">
                       {lead.title}
@@ -140,7 +139,7 @@ export function FeaturedProperties() {
           {/* ========================================================= */}
           <div className="flex flex-col gap-6 sm:gap-7 lg:col-span-5">
             {/* Tile 2: Apartment Spotlight (255px) */}
-            <Reveal className="h-full">
+            {p2 && (<Reveal className="h-full">
               <Link
                 href={`/properties/${p2.slug}`}
                 className="group relative flex h-[260px] sm:h-[255px] w-full flex-col justify-between overflow-hidden rounded-xl border border-charcoal/10 bg-charcoal shadow-sm transition-all duration-500 hover:border-gold/60 hover:shadow-[0_12px_30px_rgba(212,175,55,0.15)]"
@@ -168,16 +167,14 @@ export function FeaturedProperties() {
                 <div className="relative z-10 p-4 sm:p-5">
                   <p className="flex items-center gap-1.5 text-[10px] sm:text-[10.5px] font-medium uppercase tracking-[0.2em] text-gold-soft">
                     <MapPin className="size-3 text-gold shrink-0" />
-                    {p2.location}, Trivandrum
+                    {p2.location}, {p2.city}
                   </p>
                   <h3 className="mt-1 font-serif text-lg sm:text-xl font-light text-ivory transition-colors group-hover:text-gold-soft lg:text-[22px]">
                     {p2.title}
                   </h3>
                   <div className="mt-2.5 sm:mt-3 flex items-center justify-between text-[11.5px] sm:text-[12.5px] text-ivory/75 border-t border-ivory/15 pt-2 sm:pt-2.5">
                     <div className="flex items-center gap-2 sm:gap-3">
-                      <span>{p2.bedrooms} Beds</span>
-                      <span>·</span>
-                      <span>{p2.bathrooms} Baths</span>
+                      <span>{formatPrice(p2.price) || "Price on request"}</span>
                       <span>·</span>
                       <span>{p2.area.value} {p2.area.unit}</span>
                     </div>
@@ -188,10 +185,10 @@ export function FeaturedProperties() {
                   </div>
                 </div>
               </Link>
-            </Reveal>
+            </Reveal>)}
 
             {/* Tile 3: Commercial Spotlight (255px) */}
-            <Reveal className="h-full">
+            {p3 && (<Reveal className="h-full">
               <Link
                 href={`/properties/${p3.slug}`}
                 className="group relative flex h-[260px] sm:h-[255px] w-full flex-col justify-between overflow-hidden rounded-xl border border-charcoal/10 bg-charcoal shadow-sm transition-all duration-500 hover:border-gold/60 hover:shadow-[0_12px_30px_rgba(212,175,55,0.15)]"
@@ -219,7 +216,7 @@ export function FeaturedProperties() {
                 <div className="relative z-10 p-4 sm:p-5">
                   <p className="flex items-center gap-1.5 text-[10px] sm:text-[10.5px] font-medium uppercase tracking-[0.2em] text-gold-soft">
                     <MapPin className="size-3 text-gold shrink-0" />
-                    {p3.location}, Trivandrum
+                    {p3.location}, {p3.city}
                   </p>
                   <h3 className="mt-1 font-serif text-lg sm:text-xl font-light text-ivory transition-colors group-hover:text-gold-soft lg:text-[22px]">
                     {p3.title}
@@ -228,7 +225,7 @@ export function FeaturedProperties() {
                     <div className="flex items-center gap-2 sm:gap-3">
                       <span>{p3.area.value} {p3.area.unit}</span>
                       <span>·</span>
-                      <span>Road Frontage</span>
+                      <span>{formatPrice(p3.price) || "Price on request"}</span>
                     </div>
                     <span className="inline-flex items-center gap-1 text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-soft group-hover:text-ivory transition-colors whitespace-nowrap shrink-0">
                       <span>View</span>
@@ -237,7 +234,7 @@ export function FeaturedProperties() {
                   </div>
                 </div>
               </Link>
-            </Reveal>
+            </Reveal>)}
           </div>
 
           {/* ========================================================= */}
@@ -246,7 +243,7 @@ export function FeaturedProperties() {
 
           {/* Tile 4: Land & Plot Spotlight */}
           <div className="lg:col-span-4">
-            <Reveal className="h-full">
+            {p4 && (<Reveal className="h-full">
               <Link
                 href={`/properties/${p4.slug}`}
                 className="group relative flex h-[280px] sm:h-[300px] w-full flex-col justify-between overflow-hidden rounded-xl border border-charcoal/10 bg-charcoal shadow-sm transition-all duration-500 hover:border-gold/60 hover:shadow-[0_12px_30px_rgba(212,175,55,0.15)]"
@@ -272,13 +269,13 @@ export function FeaturedProperties() {
                 <div className="relative z-10 p-4 sm:p-5">
                   <p className="flex items-center gap-1.5 text-[10px] sm:text-[10.5px] font-medium uppercase tracking-[0.2em] text-gold-soft">
                     <MapPin className="size-3 text-gold shrink-0" />
-                    {p4.location}, Trivandrum
+                    {p4.location}, {p4.city}
                   </p>
                   <h3 className="mt-1 font-serif text-lg font-light text-ivory transition-colors group-hover:text-gold-soft sm:text-xl">
                     {p4.title}
                   </h3>
                   <div className="mt-2.5 sm:mt-3 flex items-center justify-between text-[11.5px] sm:text-[12px] text-ivory/75 border-t border-ivory/15 pt-2 sm:pt-2.5">
-                    <span>{p4.area.value} {p4.area.unit} · Lake View</span>
+                    <span>{p4.area.value} {p4.area.unit} · {formatPrice(p4.price) || "Price on request"}</span>
                     <span className="inline-flex items-center gap-1 text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-soft group-hover:text-ivory transition-colors whitespace-nowrap shrink-0">
                       <span>Explore</span>
                       <ArrowRight className="size-3 transition-transform duration-300 group-hover:translate-x-1" />
@@ -286,12 +283,12 @@ export function FeaturedProperties() {
                   </div>
                 </div>
               </Link>
-            </Reveal>
+            </Reveal>)}
           </div>
 
           {/* Tile 5: Garden Villa Spotlight */}
           <div className="lg:col-span-4">
-            <Reveal className="h-full">
+            {p5 && (<Reveal className="h-full">
               <Link
                 href={`/properties/${p5.slug}`}
                 className="group relative flex h-[280px] sm:h-[300px] w-full flex-col justify-between overflow-hidden rounded-xl border border-charcoal/10 bg-charcoal shadow-sm transition-all duration-500 hover:border-gold/60 hover:shadow-[0_12px_30px_rgba(212,175,55,0.15)]"
@@ -317,13 +314,13 @@ export function FeaturedProperties() {
                 <div className="relative z-10 p-4 sm:p-5">
                   <p className="flex items-center gap-1.5 text-[10px] sm:text-[10.5px] font-medium uppercase tracking-[0.2em] text-gold-soft">
                     <MapPin className="size-3 text-gold shrink-0" />
-                    {p5.location}, Trivandrum
+                    {p5.location}, {p5.city}
                   </p>
                   <h3 className="mt-1 font-serif text-lg font-light text-ivory transition-colors group-hover:text-gold-soft sm:text-xl">
                     {p5.title}
                   </h3>
                   <div className="mt-2.5 sm:mt-3 flex items-center justify-between text-[11.5px] sm:text-[12px] text-ivory/75 border-t border-ivory/15 pt-2 sm:pt-2.5">
-                    <span>{p5.bedrooms} Beds · {p5.area.value} {p5.area.unit}</span>
+                    <span>{formatPrice(p5.price) || "Price on request"} · {p5.area.value} {p5.area.unit}</span>
                     <span className="inline-flex items-center gap-1 text-[10.5px] sm:text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-soft group-hover:text-ivory transition-colors whitespace-nowrap shrink-0">
                       <span>Explore</span>
                       <ArrowRight className="size-3 transition-transform duration-300 group-hover:translate-x-1" />
@@ -331,7 +328,7 @@ export function FeaturedProperties() {
                   </div>
                 </div>
               </Link>
-            </Reveal>
+            </Reveal>)}
           </div>
 
           {/* Tile 6: The Full Portfolio VIP Card */}
@@ -350,7 +347,7 @@ export function FeaturedProperties() {
                       <Sparkles className="size-4 sm:size-4.5" />
                     </div>
                     <span className="text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-[0.22em] sm:tracking-[0.25em] text-gold whitespace-nowrap">
-                      100+ Verified Listings
+                      {properties.length} listings
                     </span>
                   </div>
 
@@ -358,7 +355,7 @@ export function FeaturedProperties() {
                     Browse the Complete Portfolio
                   </h3>
                   <p className="mt-2 text-[12.5px] sm:text-[13px] leading-relaxed text-ivory/65">
-                    Filter houses, apartments, plots, and commercial units across 9 prime Trivandrum corridors.
+                    Filter houses, apartments, plots, and commercial units across {locations.length} local areas.
                   </p>
                 </div>
 

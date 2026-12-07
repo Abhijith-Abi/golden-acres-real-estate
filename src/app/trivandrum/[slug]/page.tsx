@@ -14,7 +14,7 @@ import { PropertyCard } from "@/components/property/PropertyCard";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { buildMetadata, coreKeywords } from "@/lib/seo";
-import { breadcrumbSchema, faqSchema, webPageSchema } from "@/lib/schema";
+import { breadcrumbSchema, faqSchema, itemListSchema, webPageSchema } from "@/lib/schema";
 
 
 export async function generateMetadata({
@@ -47,6 +47,7 @@ export default async function PropertyTypePage({
 
   const path = `/trivandrum/${page.slug}`;
   const matching = properties.filter((p) => p.category === page.category);
+  const verifiedMatching = matching.filter((p) => !p.sample);
   const others = propertyTypePages.filter((t) => t.slug !== page.slug);
   const areas = locations.filter((l) => l.propertyTypes.includes(page.slug));
 
@@ -60,10 +61,24 @@ export default async function PropertyTypePage({
             { name: page.seoTitle, path },
           ]),
           webPageSchema({
+            type: "CollectionPage",
             name: page.seoTitle,
             description: page.seoDescription,
             path,
           }),
+          ...(verifiedMatching.length > 0
+            ? [
+                itemListSchema(
+                  page.seoTitle,
+                  path,
+                  verifiedMatching.map((p) => ({
+                    title: p.title,
+                    slug: p.slug,
+                    image: p.images[0],
+                  })),
+                ),
+              ]
+            : []),
           faqSchema(page.faqs),
         ]}
       />

@@ -32,7 +32,7 @@ export async function signIn(accessKey: string, form: FormData) {
     );
     if (!response.ok) return "Sign-in failed. Check your email and password.";
     const { idToken } = await response.json();
-    if ((await auth().verifyIdToken(idToken, true)).admin !== true)
+    if ((await (await auth()).verifyIdToken(idToken, true)).admin !== true)
       return "This account does not have admin access.";
     await initializeCatalogue();
     (await cookies()).set(sessionName, idToken, {

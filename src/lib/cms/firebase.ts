@@ -7,7 +7,6 @@ import {
   initializeApp,
 } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
-import { getAuth } from "firebase-admin/auth";
 
 export const configured = Boolean(process.env.FIREBASE_PROJECT_ID);
 function app() {
@@ -23,7 +22,10 @@ function app() {
   );
 }
 export const db = () => getFirestore(app());
-export const auth = () => getAuth(app());
+export async function auth() {
+  const { getAuth } = await import("firebase-admin/auth");
+  return getAuth(app());
+}
 
 export const mediaBucket = () =>
   getStorage(app()).bucket(process.env.FIREBASE_STORAGE_BUCKET);

@@ -37,12 +37,22 @@ export const catalogue = cache(async () => {
   const content = { ...defaults };
   const revisions: Partial<Record<Section, string>> = {};
   if (configured) {
-    const snapshot = await db().collection("siteContent").get();
-    for (const doc of snapshot.docs) {
-      if (!Object.hasOwn(defaults, doc.id)) continue;
-      const section = doc.id as Section;
-      Object.assign(content, { [section]: doc.get("items") });
-      revisions[section] = doc.get("revision");
+    try {
+      const snapshot = await db().collection("siteContent").get();
+      for (const doc of snapshot.docs) {
+        if (!Object.hasOwn(defaults, doc.id)) continue;
+        const section = doc.id as Section;
+        const items = doc.get("items");
+        if (Array.isArray(items)) {
+          Object.assign(content, { [section]: items });
+          revisions[section] = doc.get("revision");
+        }
+      }
+    } catch (err) {
+      console.error(
+        "Failed to load siteContent from Firestore, falling back to defaults:",
+        err,
+      );
     }
   }
   return { content, revisions };

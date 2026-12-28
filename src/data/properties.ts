@@ -32,6 +32,8 @@ export const properties: Property[] = [
     bathrooms: null,
     images: [
       "/properties/parottukonam-4bhk-house/01-exterior-elevation.jpg",
+      "/properties/parottukonam-4bhk-house/02-modular-kitchen.jpg",
+      "/properties/parottukonam-4bhk-house/03-upper-living-hall.jpg",
     ],
     specifications: [
       { label: "Plot Area", value: "5 Cents" },
@@ -46,8 +48,10 @@ export const properties: Property[] = [
       "7-meter wide road frontage",
       "5 cents residential plot",
       "2,250 sq.ft spacious 4 BHK layout",
+      "Contemporary modular kitchen with granite countertop",
+      "False ceilings with warm cove LED lighting",
+      "Upper living hall & wooden staircase balustrade",
       "Contemporary stone-clad & wooden-accent facade",
-      "Upper sit-out balcony & soffit LED lighting",
       "Compound wall & gate",
       "Close to Nalanchira, Kesavadasapuram & Pattom",
     ],

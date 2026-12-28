@@ -41,7 +41,7 @@ export const locations: Location[] = [
     highlights: [
       "Close to Technopark Phases 1–3, Kulathoor, and the Kazhakootam–Karyavattom belt",
       "Direct access to the NH 66 bypass for the airport, Kovalam and the city",
-      "Verified 3 BHK villas in Chanthavila (₹1.00–1.05 Cr) and 4 BHK houses in Kulathoor (₹98 Lakhs)",
+      "Verified 3 BHK villas in Chanthavila (₹1.00–1.05 Cr), 3 BHK house near Vetturoad (₹99 Lakhs, 5-car parking), and 4 BHK houses in Kulathoor (₹98 Lakhs)",
       "Steady rental demand from working professionals and students",
       "Mix of apartments, independent houses, villas and residential plots",
     ],

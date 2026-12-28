@@ -13,6 +13,52 @@ import { propertyImagery } from "./imagery";
  */
 export const properties: Property[] = [
   {
+    slug: "4bhk-contemporary-house-parottukonam-trivandrum",
+    title: "4 BHK Contemporary House (2,250 sq.ft, 5 Cents) at Parottukonam, Trivandrum",
+    summary:
+      "Newly built 4 BHK contemporary two-storey house on a 5 cents plot with 2,250 sq.ft built-up area and 7-meter road frontage at Parottukonam, Trivandrum.",
+    description: [
+      "Located in the prime residential neighbourhood of Parottukonam in Thiruvananthapuram, this newly built 4 BHK contemporary double-storey house offers 2,250 sq.ft of well-planned living space on a 5 cents plot.",
+      "With a wide 7-meter road frontage ensuring effortless vehicle access, the home features an architectural stone-clad facade, wooden-textured balcony cladding, warm soffit LED lighting, and classic wooden-framed windows.",
+      "Situated close to Nalanchira, Kesavadasapuram, and Pattom with convenient access to leading schools, hospitals, and the MC Road corridor, this residence is ideal for families seeking a spacious 4 BHK home in a well-connected Trivandrum locality.",
+    ],
+    category: "house-villa",
+    status: "available",
+    location: "Parottukonam",
+    city: "Trivandrum",
+    price: 13500000,
+    area: { value: 2250, unit: "sq.ft" },
+    bedrooms: 4,
+    bathrooms: null,
+    images: [
+      "/properties/parottukonam-4bhk-house/01-exterior-elevation.jpg",
+      "/properties/parottukonam-4bhk-house/02-modular-kitchen.jpg",
+      "/properties/parottukonam-4bhk-house/03-upper-living-hall.jpg",
+    ],
+    specifications: [
+      { label: "Plot Area", value: "5 Cents" },
+      { label: "Built-up Area", value: "2,250 sq.ft" },
+      { label: "Configuration", value: "4 BHK" },
+      { label: "Asking Price", value: "₹1.35 Cr" },
+      { label: "Location", value: "Parottukonam, Trivandrum" },
+      { label: "Road Frontage", value: "7 Meter Road Frontage" },
+      { label: "Floors", value: "G+1 (Double Storey)" },
+    ],
+    amenities: [
+      "7-meter wide road frontage",
+      "5 cents residential plot",
+      "2,250 sq.ft spacious 4 BHK layout",
+      "Contemporary modular kitchen with granite countertop",
+      "False ceilings with warm cove LED lighting",
+      "Upper living hall & wooden staircase balustrade",
+      "Contemporary stone-clad & wooden-accent facade",
+      "Compound wall & gate",
+      "Close to Nalanchira, Kesavadasapuram & Pattom",
+    ],
+    featured: true,
+    sample: false,
+  },
+  {
     slug: "3bhk-independent-house-vetturoad-kazhakootam",
     title: "3 BHK Contemporary House (1,850 sq.ft, 6.8 Cents) at Vetturoad, Kazhakootam",
     summary:

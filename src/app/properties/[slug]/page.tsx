@@ -51,6 +51,9 @@ export async function generateMetadata({
   const description = `${property.summary} ${property.area.value.toLocaleString("en-IN")} ${property.area.unit} in ${property.location}, ${property.city}. Asking ${priceLabel}.`;
   const isKulathoor = property.slug.includes("kulathoor");
   const isVetturoad = property.slug.includes("vetturoad");
+  const isParottukonam =
+    property.location.toLowerCase() === "parottukonam" ||
+    property.slug.includes("parottukonam");
   const isKazhakootam = property.location.toLowerCase() === "kazhakootam";
   const locationKeywords = [
     property.title,
@@ -74,6 +77,14 @@ export async function generateMetadata({
           "house near Vetturoad Ramachandra",
           "house for sale in Vetturoad Trivandrum",
           "5 car parking house Kazhakootam",
+        ]
+      : []),
+    ...(isParottukonam
+      ? [
+          "4 BHK house in Parottukonam",
+          "house for sale in Parottukonam Trivandrum",
+          "Parottukonam real estate Thiruvananthapuram",
+          "house near Nalanchira Kesavadasapuram",
         ]
       : []),
     ...(isKulathoor
@@ -130,21 +141,25 @@ export default async function PropertyDetailsPage({
   const isKulathoor = property.slug.includes("kulathoor");
   const isChanthavila = property.slug.includes("chanthavila");
   const isVetturoad = property.slug.includes("vetturoad");
+  const isParottukonam =
+    property.location.toLowerCase() === "parottukonam" ||
+    property.slug.includes("parottukonam");
   const plotSpec = property.specifications.find((s) => /plot/i.test(s.label))?.value;
   const waterSpec = property.specifications.find((s) => /water/i.test(s.label))?.value;
   const gasSpec = property.specifications.find((s) => /gas/i.test(s.label))?.value;
   const parkingSpec = property.specifications.find((s) => /parking/i.test(s.label))?.value;
+  const roadSpec = property.specifications.find((s) => /road/i.test(s.label))?.value;
 
   const propertyFaqs = [
     {
       question: `What is the asking price and size of this ${property.location} property?`,
       answer: `The asking price is ${priceLabel} for ${property.area.value.toLocaleString("en-IN")} ${property.area.unit}${plotSpec ? ` on a ${plotSpec} plot` : ""}${property.bedrooms ? ` (${property.bedrooms} BHK)` : ""} in ${isKulathoor ? "Kulathoor, Kazhakootam" : isVetturoad ? "Vetturoad, Kazhakootam" : isChanthavila ? "Chanthavila, Kazhakootam" : property.location}, ${property.city}.`,
     },
-    ...(waterSpec || gasSpec || parkingSpec
+    ...(waterSpec || gasSpec || parkingSpec || roadSpec
       ? [
           {
-            question: "What parking and utility features are included?",
-            answer: `This property includes ${[parkingSpec, waterSpec, gasSpec].filter(Boolean).join(", ")}.`,
+            question: "What road access, parking, and utility features are included?",
+            answer: `This property includes ${[roadSpec, parkingSpec, waterSpec, gasSpec].filter(Boolean).join(", ")}.`,
           },
         ]
       : []),
@@ -154,6 +169,8 @@ export default async function PropertyDetailsPage({
         ? "Located in Kulathoor (Kazhakootam / Kazhakkoottam), Thiruvananthapuram, with quick access to Technopark, Kulathoor Junction, and the NH 66 bypass."
         : isVetturoad
         ? "Located near Vetturoad (900 meters from Vetturoad Ramachandra and 2 km from Kazhakootam / Kazhakkoottam Junction), Thiruvananthapuram, with convenient access to NH 66 and Technopark."
+        : isParottukonam
+        ? "Located in Parottukonam, Thiruvananthapuram, with 7-meter road frontage and quick connectivity to Nalanchira, Kesavadasapuram, Pattom, and MC Road."
         : isChanthavila
         ? "Located in Chanthavila (Kazhakootam / Kazhakkoottam), Thiruvananthapuram, near Technopark Phases 1–3, Kariavattom, and the NH 66 bypass."
         : `Located in ${property.location}, ${property.city}, Kerala, with convenient access to local schools, hospitals, and main road links.`,
@@ -203,6 +220,8 @@ export default async function PropertyDetailsPage({
               ? "Kulathoor"
               : isVetturoad
               ? "Vetturoad"
+              : isParottukonam
+              ? "Parottukonam"
               : isChanthavila
               ? "Chanthavila"
               : property.location,
@@ -212,6 +231,8 @@ export default async function PropertyDetailsPage({
               ? "695583"
               : isVetturoad
               ? "695582"
+              : isParottukonam
+              ? "695015"
               : isChanthavila
               ? "695584"
               : "695001",
@@ -219,8 +240,8 @@ export default async function PropertyDetailsPage({
           },
           geo: {
             "@type": "GeoCoordinates",
-            latitude: isKulathoor ? 8.5567 : isVetturoad ? 8.5735 : isChanthavila ? 8.5872 : 8.5241,
-            longitude: isKulathoor ? 76.8794 : isVetturoad ? 76.8672 : isChanthavila ? 76.8687 : 76.9366,
+            latitude: isKulathoor ? 8.5567 : isVetturoad ? 8.5735 : isParottukonam ? 8.5453 : isChanthavila ? 8.5872 : 8.5241,
+            longitude: isKulathoor ? 76.8794 : isVetturoad ? 76.8672 : isParottukonam ? 76.9355 : isChanthavila ? 76.8687 : 76.9366,
           },
           amenityFeature: property.amenities.map((item) => ({
             "@type": "LocationFeatureSpecification",
